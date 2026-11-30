@@ -1,0 +1,12 @@
+{
+  "index.html": true,
+  "app.js": true,
+  "calendar-relationships.js": true,
+  "calendar-relationships.css": true,
+  "calendar-date-presentation.js": true,
+  "calendar-task-preview.js": true,
+  "task-date-calendar.js": true,
+  "task-date-picker.js": true,
+  "work-repeat-editor.js": true,
+  "service-worker.js": true
+}
