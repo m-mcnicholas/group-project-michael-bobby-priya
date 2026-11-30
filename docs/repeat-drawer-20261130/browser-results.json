@@ -1,0 +1,639 @@
+{
+  "runtime": "158.0.8127.38",
+  "mode": "guest demo data",
+  "cache": "v187",
+  "results": [
+    {
+      "name": "small",
+      "width": 320,
+      "height": 568,
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "local preview responds",
+        "opening passes through visible intermediate frames",
+        "all seven preset choices are direct list rows",
+        "list has no scroll wheel or nested scroll",
+        "current choice is marked and focused",
+        "short viewport reveals multiple rows above sticky actions",
+        "touch scroll exposes lower choices without changing the selection",
+        "arrow focus preserves the selected value",
+        "closing retains inert rows until transition completes",
+        "Escape closes just the drawer and returns focus",
+        "rapid reversal settles open",
+        "End focuses the final choice",
+        "Custom opens its weekday controls",
+        "Frequency applies a tapped row immediately",
+        "Frequency selection returns focus",
+        "Ends lists all three options",
+        "session count choice reveals its number field",
+        "no page errors"
+      ],
+      "errors": [],
+      "phase": {
+        "opening": [
+          {
+            "height": 0,
+            "phase": "opening",
+            "opacity": 0,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 234,
+            "phase": "opening",
+            "opacity": 0.713033,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 315,
+            "phase": "opening",
+            "opacity": 0.960695,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 327,
+            "phase": "opening",
+            "opacity": 0.996518,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 328,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 94,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 13,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 1,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "local preview responds",
+        "opening passes through visible intermediate frames",
+        "all seven preset choices are direct list rows",
+        "list has no scroll wheel or nested scroll",
+        "current choice is marked and focused",
+        "arrow focus preserves the selected value",
+        "closing retains inert rows until transition completes",
+        "Escape closes just the drawer and returns focus",
+        "rapid reversal settles open",
+        "End focuses the final choice",
+        "Custom opens its weekday controls",
+        "Frequency applies a tapped row immediately",
+        "Frequency selection returns focus",
+        "Ends lists all three options",
+        "session count choice reveals its number field",
+        "Time keeps the scrolling wheel and closes the Repeat drawer",
+        "custom frequency, interval and count survive save and reload",
+        "no page errors"
+      ],
+      "errors": [],
+      "phase": {
+        "opening": [
+          {
+            "height": 0,
+            "phase": "opening",
+            "opacity": 0,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 234,
+            "phase": "opening",
+            "opacity": 0.712501,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 315,
+            "phase": "opening",
+            "opacity": 0.96061,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 327,
+            "phase": "opening",
+            "opacity": 0.996524,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 328,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 94,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 13,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 1,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "local preview responds",
+        "opening passes through visible intermediate frames",
+        "all seven preset choices are direct list rows",
+        "list has no scroll wheel or nested scroll",
+        "current choice is marked and focused",
+        "short viewport reveals multiple rows above sticky actions",
+        "touch scroll exposes lower choices without changing the selection",
+        "arrow focus preserves the selected value",
+        "closing retains inert rows until transition completes",
+        "Escape closes just the drawer and returns focus",
+        "rapid reversal settles open",
+        "End focuses the final choice",
+        "Custom opens its weekday controls",
+        "Frequency applies a tapped row immediately",
+        "Frequency selection returns focus",
+        "Ends lists all three options",
+        "session count choice reveals its number field",
+        "no page errors"
+      ],
+      "errors": [],
+      "phase": {
+        "opening": [
+          {
+            "height": 0,
+            "phase": "opening",
+            "opacity": 0,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 234,
+            "phase": "opening",
+            "opacity": 0.713534,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 315,
+            "phase": "opening",
+            "opacity": 0.96065,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 327,
+            "phase": "opening",
+            "opacity": 0.996529,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 328,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 94,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 13,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 1,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "tablet",
+      "width": 835,
+      "height": 1112,
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "local preview responds",
+        "opening passes through visible intermediate frames",
+        "all seven preset choices are direct list rows",
+        "list has no scroll wheel or nested scroll",
+        "current choice is marked and focused",
+        "arrow focus preserves the selected value",
+        "closing retains inert rows until transition completes",
+        "Escape closes just the drawer and returns focus",
+        "rapid reversal settles open",
+        "End focuses the final choice",
+        "Custom opens its weekday controls",
+        "Frequency applies a tapped row immediately",
+        "Frequency selection returns focus",
+        "Ends lists all three options",
+        "session count choice reveals its number field",
+        "no page errors"
+      ],
+      "errors": [],
+      "phase": {
+        "opening": [
+          {
+            "height": 0,
+            "phase": "opening",
+            "opacity": 0,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 234,
+            "phase": "opening",
+            "opacity": 0.712752,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 315,
+            "phase": "opening",
+            "opacity": 0.96065,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 327,
+            "phase": "opening",
+            "opacity": 0.996512,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 328,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 94,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 13,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 1,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 900,
+      "input": "mouse and keyboard",
+      "checks": [
+        "local preview responds",
+        "opening passes through visible intermediate frames",
+        "all seven preset choices are direct list rows",
+        "list has no scroll wheel or nested scroll",
+        "current choice is marked and focused",
+        "arrow focus preserves the selected value",
+        "closing retains inert rows until transition completes",
+        "Escape closes just the drawer and returns focus",
+        "rapid reversal settles open",
+        "End focuses the final choice",
+        "Custom opens its weekday controls",
+        "Frequency applies a tapped row immediately",
+        "Frequency selection returns focus",
+        "Ends lists all three options",
+        "On a date reveals the existing Last date picker",
+        "session count choice reveals its number field",
+        "Time keeps the scrolling wheel and closes the Repeat drawer",
+        "custom frequency, interval and count survive save and reload",
+        "saved ending appears when task editor reopens",
+        "no page errors"
+      ],
+      "errors": [],
+      "phase": {
+        "opening": [
+          {
+            "height": 0,
+            "phase": "opening",
+            "opacity": 0,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 234,
+            "phase": "opening",
+            "opacity": 0.713354,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 315,
+            "phase": "opening",
+            "opacity": 0.960621,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 327,
+            "phase": "opening",
+            "opacity": 0.996525,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 328,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 94,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 13,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 1,
+            "phase": "closing",
+            "hidden": false,
+            "inert": true
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "dark-reduced",
+      "width": 390,
+      "height": 844,
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "local preview responds",
+        "reduced motion settles immediately",
+        "all seven preset choices are direct list rows",
+        "list has no scroll wheel or nested scroll",
+        "current choice is marked and focused",
+        "arrow focus preserves the selected value",
+        "Escape closes just the drawer and returns focus",
+        "rapid reversal settles open",
+        "End focuses the final choice",
+        "Custom opens its weekday controls",
+        "Frequency applies a tapped row immediately",
+        "Frequency selection returns focus",
+        "Ends lists all three options",
+        "session count choice reveals its number field",
+        "no page errors"
+      ],
+      "errors": [],
+      "phase": {
+        "opening": [
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          },
+          {
+            "height": 328,
+            "phase": null,
+            "opacity": 1,
+            "hidden": false,
+            "inert": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          },
+          {
+            "height": 0,
+            "phase": null,
+            "hidden": true,
+            "inert": false
+          }
+        ]
+      },
+      "status": "PASS"
+    }
+  ]
+}

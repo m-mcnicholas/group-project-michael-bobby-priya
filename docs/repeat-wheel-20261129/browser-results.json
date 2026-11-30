@@ -1,0 +1,338 @@
+{
+  "runtime": "158.0.8127.38",
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "mode": "guest",
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "Work time, Tab, single tint, and All day",
+        "Repeat draft, Cancel, Escape, mutual picker closing, frequency/end controls, validation and persistence",
+        "Two calendar dates show work, and only the anchor day shows the deadline"
+      ],
+      "rows": [
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "guest",
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "Work time, Tab, single tint, and All day",
+        "Touch swipe changes the centered draft without saving",
+        "Repeat draft, Cancel, Escape, mutual picker closing, frequency/end controls, validation and persistence",
+        "Two calendar dates show work, and only the anchor day shows the deadline",
+        "Save commits an open Repeat wheel once and preserves task identity and deadline"
+      ],
+      "rows": [
+        {
+          "dateInset": 0,
+          "timeInset": 0.015625,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "dateInset": 0,
+          "timeInset": 0.015625,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "mode": "guest",
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "Work time, Tab, single tint, and All day",
+        "Repeat draft, Cancel, Escape, mutual picker closing, frequency/end controls, validation and persistence",
+        "Two calendar dates show work, and only the anchor day shows the deadline"
+      ],
+      "rows": [
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "tablet",
+      "viewport": [
+        835,
+        1112
+      ],
+      "mode": "guest",
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "Work time, Tab, single tint, and All day",
+        "Repeat draft, Cancel, Escape, mutual picker closing, frequency/end controls, validation and persistence",
+        "Two calendar dates show work, and only the anchor day shows the deadline"
+      ],
+      "rows": [
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "mode": "guest",
+      "input": "mouse and keyboard",
+      "checks": [
+        "Work time, Tab, single tint, and All day",
+        "Mouse wheel selection stays a draft",
+        "Repeat draft, Cancel, Escape, mutual picker closing, frequency/end controls, validation and persistence",
+        "Two calendar dates show work, and only the anchor day shows the deadline"
+      ],
+      "rows": [
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "dateInset": 0,
+          "timeInset": 0,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "guest",
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "Work time, Tab, single tint, and All day",
+        "Repeat draft, Cancel, Escape, mutual picker closing, frequency/end controls, validation and persistence",
+        "Two calendar dates show work, and only the anchor day shows the deadline"
+      ],
+      "rows": [
+        {
+          "dateInset": 0,
+          "timeInset": 0.015625,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(46, 72, 106)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "dateInset": 0,
+          "timeInset": 0.015625,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(46, 72, 106)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "account",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "isolated signed-in Worker and D1",
+      "input": "emulated touch and keyboard",
+      "checks": [
+        "Work time, Tab, single tint, and All day",
+        "Repeat draft, Cancel, Escape, mutual picker closing, frequency/end controls, validation and persistence",
+        "Two calendar dates show work, and only the anchor day shows the deadline",
+        "Save commits an open Repeat wheel once and preserves task identity and deadline"
+      ],
+      "rows": [
+        {
+          "dateInset": 0,
+          "timeInset": 0.015625,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        },
+        {
+          "dateInset": 0,
+          "timeInset": 0.015625,
+          "dateHeight": 44,
+          "timeHeight": 44,
+          "visualOrder": true,
+          "tabOrder": true,
+          "background": "rgb(220, 232, 252)",
+          "contentBackgrounds": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ]
+        }
+      ],
+      "status": "PASS"
+    }
+  ]
+}

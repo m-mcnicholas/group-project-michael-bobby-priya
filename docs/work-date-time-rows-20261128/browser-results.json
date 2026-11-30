@@ -1,0 +1,114 @@
+{
+  "runtime": "158.0.8127.38",
+  "reference": 200,
+  "results": [
+    {
+      "name": "small",
+      "viewport": [
+        320,
+        568
+      ],
+      "mode": "guest",
+      "input": "emulated touch with keyboard",
+      "dividerColor": "color(srgb 0.160784 0.160784 0.160784 / 0.12)",
+      "status": "PASS"
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "guest",
+      "input": "emulated touch with keyboard",
+      "dividerColor": "color(srgb 0.160784 0.160784 0.160784 / 0.12)",
+      "status": "PASS"
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "mode": "guest",
+      "input": "emulated touch with keyboard",
+      "dividerColor": "color(srgb 0.160784 0.160784 0.160784 / 0.12)",
+      "status": "PASS"
+    },
+    {
+      "name": "tablet",
+      "viewport": [
+        835,
+        1112
+      ],
+      "mode": "guest",
+      "input": "emulated touch with keyboard",
+      "dividerColor": "color(srgb 0.160784 0.160784 0.160784 / 0.12)",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        900
+      ],
+      "mode": "guest",
+      "input": "mouse and keyboard",
+      "dividerColor": "color(srgb 0.160784 0.160784 0.160784 / 0.12)",
+      "status": "PASS"
+    },
+    {
+      "name": "dark",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "guest",
+      "input": "emulated touch with keyboard",
+      "dividerColor": "color(srgb 0.968627 0.952941 0.909804 / 0.12)",
+      "status": "PASS"
+    },
+    {
+      "name": "signed-in",
+      "viewport": [
+        390,
+        844
+      ],
+      "mode": "isolated signed-in Worker and D1",
+      "input": "emulated touch with keyboard",
+      "dividerColor": "color(srgb 0.160784 0.160784 0.160784 / 0.12)",
+      "status": "PASS"
+    }
+  ],
+  "offline": {
+    "runtime": "158.0.8127.38",
+    "results": [
+      {
+        "origin": "http://127.0.0.1:8798",
+        "mode": "guest",
+        "cache": {
+          "keys": [
+            "duckplan-app-original-duck-preview-v174"
+          ],
+          "shell": true,
+          "css": true
+        },
+        "offlineDivider": "1px",
+        "status": "PASS"
+      },
+      {
+        "origin": "http://127.0.0.1:18819",
+        "mode": "guest",
+        "cache": {
+          "keys": [
+            "duckplan-app-original-duck-preview-v174"
+          ],
+          "shell": true,
+          "css": true
+        },
+        "offlineDivider": "1px",
+        "status": "PASS"
+      }
+    ]
+  }
+}

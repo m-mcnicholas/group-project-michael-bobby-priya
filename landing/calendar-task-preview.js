@@ -109,6 +109,8 @@
       fields.reschedule.hidden = !timing.workStart || Boolean(task.workRepeat);
       const dueDate = timing.deadlineAt?.split("T")[0], dueTime = timing.deadlineAt?.split("T")[1];
       fields.dueValue.hidden = !dueDate; fields.addDue.hidden = Boolean(dueDate);
+      if (fields.jumpWork) fields.jumpWork.hidden = !host.navigateRelationship || !timing.workStart || !dueDate;
+      if (fields.jumpDue) fields.jumpDue.hidden = !host.navigateRelationship || !timing.workStart || !dueDate;
       text(fields.dueValue, dueDate ? `${(host.formatLongDate || (value => value))(dueDate)} · ${task.dueTime ? (host.formatTime || (value => value))(dueTime) : "End of day"}` : "No deadline");
       const warning = [timing.overdue ? "Overdue." : "", timing.plannedAfterDeadline ? "Work ends after the deadline." : ""].filter(Boolean).join(" ");
       text(fields.warning, warning); fields.warning.hidden = !warning;
@@ -226,6 +228,7 @@
         const clockTime = work ? model.isAllDayWork(task) ? null : model.scheduledParts(task).time : task.dueTime;
         row.time.setAttribute("datetime", clockTime ? `${context.date}T${clockTime}` : context.date);
         row.button.setAttribute("aria-label", `${task.title || "Untitled task"}. ${work ? "Work" : "Deadline"}: ${time}. ${action}.`);
+        row.button.className = `calendar-deadline-group-item${host.getSelectedTaskId?.() === task.id ? " relationship-selected" : ""}`;
       }
       if (signature !== context.rowSignature) {
         fields.list.textContent = "";
@@ -353,7 +356,9 @@
       const dates = node("dl", "calendar-preview-dates"), work = node("dd"), due = node("dd");
       const workValue = node("span"), dueValue = node("span"), addWork = node("button", "secondary-button calendar-preview-add", "Add work time"), addDue = node("button", "secondary-button calendar-preview-add", "Add due date");
       for (const [button, name] of [[addWork, "add-work"], [addDue, "add-due"]]) { button.type = "button"; button.id = `calendar-preview-${name}`; button.dataset.buttonIcon = "plus"; button.dataset.buttonTone = "quiet"; }
-      work.append(workValue, addWork); due.append(dueValue, addDue);
+      const jumpWork = node("button", "secondary-button calendar-preview-jump", "Show work"), jumpDue = node("button", "secondary-button calendar-preview-jump", "Show due date");
+      jumpWork.type = jumpDue.type = "button"; jumpWork.id = "calendar-preview-show-work"; jumpDue.id = "calendar-preview-show-due";
+      work.append(workValue, addWork, jumpWork); due.append(dueValue, addDue, jumpDue);
       for (const [label, value, kind] of [["Work", work, "work"], ["Due", due, "due"]]) { const row = node("div", `calendar-preview-${kind}`); row.append(node("dt", "", label), value); dates.append(row); }
       const warning = node("p", "calendar-preview-warning"); warning.setAttribute("role", "status");
       const notesSection = node("section", "calendar-preview-notes"), notes = node("p"); notesSection.append(node("h3", "", "Notes"), notes);
@@ -369,13 +374,14 @@
         launcherClass: ["task-select", "task-edit", "schedule-item", "upcoming-item"].find(name => source?.classList?.contains(name)),
         returnGroup: source?.dataset?.timedDeadlineGroup ? { key: source.dataset.timedDeadlineGroup, date: source.dataset.deadlineDate } : null,
         returnDayList: source?.dataset?.dayList ? { date: source.dataset.summaryDate, kind: source.dataset.dayList, phone: Boolean(source.closest?.("#phone-week-strip")) } : null,
-        fields: { title, meta, status, work, due, workValue, dueValue, addWork, addDue, series, warning, notesSection, notes, error, edit, reschedule, complete: completeButton },
+        fields: { title, meta, status, work, due, workValue, dueValue, addWork, addDue, jumpWork, jumpDue, series, warning, notesSection, notes, error, edit, reschedule, complete: completeButton },
         busy: false, closing: false, anchor: motion?.capture?.(source) || null };
       dialog = context; render(context, task);
       show(context, dismiss, button => {
         if (button === edit) handoff(context, false);
         else if (button === reschedule || button === addWork) handoff(context, true);
         else if (button === addDue) handoff(context, false, true);
+        else if (button === jumpWork || button === jumpDue) host.navigateRelationship?.(id, workDate, button === jumpWork ? "work" : "deadline");
         else if (button === completeButton) return complete(context);
       });
       return true;

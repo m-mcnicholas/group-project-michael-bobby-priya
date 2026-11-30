@@ -1,0 +1,68 @@
+{
+  "assets": [
+    "60e02f0907b09fa188dbcf10284a06582f7d9971c14f4163fc4bb31578bf291e  landing/index.html",
+    "e44ecd9eeea03ad106440abca936a8a394d47680c62f80122f52f5548c4db1a7  landing/task-editor.css",
+    "670f9989250505468a11122ee111115b78c03fe1cc4cdae56f7dfed8d769135a  landing/scroll-wheel.js",
+    "23a0f171c2ea3a35ff3519094814df1f570de405c25ac2207ef8a37d0cfac432  landing/work-time-wheel.js",
+    "92397fb42d125f9bfbedb8efb7b6751a095d209f79dac09d5e070e36a420ae5e  landing/work-repeat-editor.js",
+    "aa9a9214fdc49310d00274d07fad3f155f11a2a42dd7cb200139d844a328434b  landing/app.js",
+    "fdff635018be771920a29bfdf34442541c9d2dd509026fdac341cde7630f83b0  landing/service-worker.js"
+  ],
+  "motion": {
+    "runtime": "158.0.8127.38",
+    "reference": 200,
+    "geometry": {
+      "active": "After a number of sessions",
+      "trackWidth": 252,
+      "scrollWidth": 252,
+      "lineHeight": 36,
+      "focusStyle": "underline",
+      "outline": "rgba(0, 0, 0, 0)"
+    },
+    "closing": {
+      "before": 907.59375,
+      "after": 671.59375,
+      "points": 16,
+      "lastDelta": 0.0625,
+      "hidden": true
+    },
+    "status": "PASS"
+  },
+  "offline": {
+    "runtime": "158.0.8127.38",
+    "results": [
+      {
+        "origin": "http://127.0.0.1:8798",
+        "cache": {
+          "keys": [
+            "duckplan-app-original-duck-preview-v180"
+          ],
+          "shell": true,
+          "wheel": true
+        },
+        "offline": true,
+        "dialogCancel": true,
+        "status": "PASS"
+      },
+      {
+        "origin": "http://127.0.0.1:18819",
+        "cache": {
+          "keys": [
+            "duckplan-app-original-duck-preview-v180"
+          ],
+          "shell": true,
+          "wheel": true
+        },
+        "offline": true,
+        "dialogCancel": true,
+        "status": "PASS"
+      }
+    ]
+  },
+  "fallback": {
+    "status": "PASS",
+    "runtime": "158.0.8127.38",
+    "nativeRepeatFallback": true
+  },
+  "nodeTests": 719
+}

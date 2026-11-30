@@ -1,0 +1,453 @@
+{
+  "baseline": {
+    "runtime": "158.0.8127.38",
+    "reference": 200,
+    "materials": {
+      ".task-editor-timing": {
+        "shadow": "none",
+        "border": "1px solid rgb(234, 229, 214)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".work-date-time": {
+        "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.08) 0px 0px 0px 1px inset",
+        "border": "0px none rgb(41, 41, 41)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "background": "color(srgb 0.862745 0.909804 0.988235 / 0.38)"
+      },
+      "#task-schedule-options > summary": {
+        "shadow": "rgba(140, 91, 0, 0.24) 0px 0px 0px 3px",
+        "border": "0px none rgb(41, 41, 41)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "#task-deadline-options > summary": {
+        "shadow": "rgba(140, 91, 0, 0.24) 0px 0px 0px 3px",
+        "border": "0px none rgb(41, 41, 41)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".work-time-trigger": {
+        "shadow": "none",
+        "border": "0px none rgb(41, 41, 41)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      ".work-field-value": {
+        "shadow": "none",
+        "border": "0px none rgb(69, 68, 61)",
+        "outline": "rgb(69, 68, 61) none 3px",
+        "background": "rgb(220, 232, 252)"
+      },
+      "[name=dueTime]": {
+        "shadow": "none",
+        "border": "1px solid rgba(0, 0, 0, 0)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "background": "rgb(246, 222, 221)"
+      }
+    }
+  },
+  "browser": {
+    "runtime": "158.0.8127.38",
+    "reference": "https://storage.googleapis.com/support-forums-api/attachment/thread-357322336-12552682244619294599.png",
+    "results": [
+      {
+        "name": "small",
+        "viewport": [
+          320,
+          568
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "surfaces": {
+          "border": "0px",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "dateTimeShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.07) 0px 1px 3px 0px inset"
+        },
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            260,
+            260
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "phone",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "surfaces": {
+          "border": "0px",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "dateTimeShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.07) 0px 1px 3px 0px inset"
+        },
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "landscape",
+        "viewport": [
+          844,
+          390
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "surfaces": {
+          "border": "0px",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "dateTimeShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.07) 0px 1px 3px 0px inset"
+        },
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "tablet",
+        "viewport": [
+          835,
+          1112
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "surfaces": {
+          "border": "0px",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "dateTimeShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.07) 0px 1px 3px 0px inset"
+        },
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "desktop",
+        "viewport": [
+          1280,
+          900
+        ],
+        "mode": "guest",
+        "input": "mouse and keyboard",
+        "surfaces": {
+          "border": "0px",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "dateTimeShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.07) 0px 1px 3px 0px inset"
+        },
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "dark",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "surfaces": {
+          "border": "0px",
+          "shadow": "color(srgb 0.968627 0.952941 0.909804 / 0.1) 0px 1px 3px 0px",
+          "dateTimeShadow": "color(srgb 0.968627 0.952941 0.909804 / 0.07) 0px 1px 3px 0px inset"
+        },
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "signed-in",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "isolated signed-in D1 through 0015",
+        "input": "emulated touch and keyboard",
+        "surfaces": {
+          "border": "0px",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "dateTimeShadow": "color(srgb 0.160784 0.160784 0.160784 / 0.07) 0px 1px 3px 0px inset"
+        },
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  "interaction": {
+    "runtime": "158.0.8127.38",
+    "results": [
+      {
+        "reducedMotion": "no-preference",
+        "summary": {
+          "plain": {
+            "background": "rgba(0, 0, 0, 0)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "hover": {
+            "background": "rgb(220, 232, 252)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "pressed": {
+            "background": "color(srgb 0.806588 0.849882 0.922039)",
+            "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.09) 0px 1px 3px 0px inset",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          }
+        },
+        "time": {
+          "rest": {
+            "background": "rgb(220, 232, 252)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "over": {
+            "background": "color(srgb 0.813608 0.857373 0.930314)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "held": {
+            "background": "color(srgb 0.764471 0.804941 0.872392)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "focus": {
+            "background": "color(srgb 0.813608 0.857373 0.930314)",
+            "shadow": "none",
+            "outline": "color(srgb 0.442157 0.438039 0.424314) solid 1px",
+            "transform": "none"
+          }
+        },
+        "reversal": {
+          "initial": 220,
+          "middle": 198,
+          "final": 220,
+          "closing": true,
+          "opening": true,
+          "open": true,
+          "work": true,
+          "attached": true
+        },
+        "alertStyle": {
+          "background": "rgb(246, 243, 233)",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "outline": "color(srgb 0.442157 0.438039 0.424314) solid 1px",
+          "transform": "none"
+        },
+        "cache": "v176",
+        "status": "PASS"
+      },
+      {
+        "reducedMotion": "reduce",
+        "summary": {
+          "plain": {
+            "background": "rgba(0, 0, 0, 0)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "hover": {
+            "background": "rgb(220, 232, 252)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "pressed": {
+            "background": "color(srgb 0.806588 0.849882 0.922039)",
+            "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.09) 0px 1px 3px 0px inset",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          }
+        },
+        "time": {
+          "rest": {
+            "background": "rgb(220, 232, 252)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "over": {
+            "background": "color(srgb 0.813608 0.857373 0.930314)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "held": {
+            "background": "color(srgb 0.764471 0.804941 0.872392)",
+            "shadow": "none",
+            "outline": "rgb(41, 41, 41) none 3px",
+            "transform": "none"
+          },
+          "focus": {
+            "background": "color(srgb 0.813608 0.857373 0.930314)",
+            "shadow": "none",
+            "outline": "color(srgb 0.442157 0.438039 0.424314) solid 1px",
+            "transform": "none"
+          }
+        },
+        "reversal": {
+          "initial": 220,
+          "middle": 51,
+          "final": 220,
+          "closing": false,
+          "opening": false,
+          "open": true,
+          "work": true,
+          "attached": true
+        },
+        "alertStyle": {
+          "background": "rgb(246, 243, 233)",
+          "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.1) 0px 1px 3px 0px",
+          "outline": "color(srgb 0.442157 0.438039 0.424314) solid 1px",
+          "transform": "none"
+        },
+        "cache": "v176",
+        "status": "PASS"
+      }
+    ]
+  },
+  "focusedTests": 32,
+  "source": [
+    "50617e37728319fca67f9623ed5ded484da5d9213d7008466037d1ec9a66de17  landing/index.html",
+    "eeab6670a96a7be8faf5120923cb37c16f5b6fc594a39a3bdc8fd956711d5537  landing/task-editor.css",
+    "7402e2c80e41377019918bd0250df30616127800b53521142f348dd70858aba7  landing/service-worker.js"
+  ]
+}

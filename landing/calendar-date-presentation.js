@@ -57,7 +57,9 @@
         if (!value) return "";
         const tag = interactive ? "button" : "span";
         const control = interactive ? ` type="button" data-day-list="${kind}" data-summary-date="${escape(date)}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escape(`Show ${countText(value, kind === "work" ? "work session" : "deadline")} for ${formatLongDate(date)}`)}"` : "";
-        return `<${tag}${control} data-day-${kind === "work" ? "work" : "due"}-count>${icon}<span data-day-count-value>${count(value)}</span><span class="calendar-count-label">${word}</span></${tag}>`;
+        const members = kind === "due" ? sortedDeadlines(tasks, date).filter(task => !validTime(task.dueTime)).map(task => String(task.id)) : [];
+        const relationship = members.length ? ` data-relationship-kind="deadline" data-relationship-members="${escape(JSON.stringify(members))}"` : "";
+        return `<${tag}${control}${relationship} data-day-${kind === "work" ? "work" : "due"}-count>${icon}<span data-day-count-value>${count(value)}</span><span class="calendar-count-label">${word}</span></${tag}>`;
       };
       return { workCount, dueCount,
         label: `${formatLongDate(date)}. ${countText(workCount, "scheduled assignment")}, ${countText(dueCount, "deadline")}.`,
@@ -102,7 +104,8 @@
         const content = !task ? "" : single
           ? `<button type="button" class="calendar-all-day-event${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, "work", date)} aria-label="${escape(accessibleLabel(task, "work", date))}"><span>${safeText(task.title)}</span></button>`
           : `<button type="button" class="calendar-all-day-event calendar-all-day-group" data-day-list="work" data-summary-date="${escape(date)}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escape(`Show work for ${formatLongDate(date)}, including ${countText(items.length, "all-day task")}`)}"><span>${items.length > 99 ? "99+" : items.length} all day</span></button>`;
-        return `<div class="timeline-all-day-cell">${content}</div>`;
+        const grouped = !single && task ? content.replace('data-day-list="work"', `data-day-list="work" data-relationship-kind="work" data-relationship-members="${escape(JSON.stringify(items.map(item => String(item.id))))}"`) : content;
+        return `<div class="timeline-all-day-cell" data-date="${escape(date)}">${grouped}</div>`;
       }).join("");
       return `<div class="timeline-all-day-label" aria-hidden="true">All day</div><div class="timeline-all-day" role="group" aria-label="All-day work">${cells}</div>`;
     }
@@ -146,7 +149,8 @@
       const range = `${formatTime(task.dueTime)}${group.lastMinutes !== group.minutes ? `–${formatTime(group.entries.at(-1).task.dueTime)}` : ""}`;
       const label = multiple ? `<button type="button" class="timed-deadline-group-trigger" data-timed-deadline-group="${escape(group.key)}" data-deadline-date="${escape(group.date)}" aria-haspopup="dialog" aria-expanded="false" aria-label="${escape(`${countText(group.entries.length, "deadline")} at ${range} on ${formatLongDate(group.date)}. Open deadline list.`)}"><span class="timed-deadline-kicker">${flag}<span class="timed-deadline-kind">Deadlines</span><span class="timed-deadline-count">${group.entries.length}</span></span><strong class="timed-deadline-title">${safeText(range)}</strong></button>`
         : `<button type="button" class="timed-deadline-marker${timing(task).overdue ? " is-overdue" : ""}${task.id === currentSelection() ? " selected" : ""}" style="${colors(task)}" ${taskAttributes(task, "deadline")} aria-label="${escape(accessibleLabel(task, "deadline", group.date))}"><span class="timed-deadline-kicker">${flag}<span class="timed-deadline-kind">Deadline</span><span class="timed-deadline-time">${safeText(dueTime(task))}</span></span><strong class="timed-deadline-title">${safeText(task.title)}</strong></button>`;
-      return `<div class="timed-deadline-anchor${overlapsWork ? " has-work-overlap" : ""}" data-overlaps-work="${overlapsWork ? "true" : "false"}" style="top:${group.top}px;height:${group.bottom - group.top}px">${pins}${label}</div>`;
+      const groupedLabel = multiple ? label.replace('data-timed-deadline-group=', `data-relationship-kind="deadline" data-relationship-members="${escape(JSON.stringify(group.tasks.map(item => String(item.id))))}" data-timed-deadline-group=`) : label;
+      return `<div class="timed-deadline-anchor${overlapsWork ? " has-work-overlap" : ""}" data-overlaps-work="${overlapsWork ? "true" : "false"}" style="top:${group.top}px;height:${group.bottom - group.top}px">${pins}${groupedLabel}</div>`;
     }
     function monthEntry(task, kind, date) {
       const status = timing(task);
@@ -173,7 +177,8 @@
         const deadlines = sortedDeadlines(tasks, date, true), work = sortedWork(tasks, date, true);
         const entries = [...deadlines.map(task => ({ task, kind: "deadline" })), ...work.map(task => ({ task, kind: "work" }))]
           .sort((a, b) => Number(Boolean(a.task.completed)) - Number(Boolean(b.task.completed)));
-        const visible = entries.slice(0, 3), remaining = entries.length - visible.length;
+        const related = entries.filter(entry => entry.task.id === currentSelection());
+        const visible = [...related, ...entries.filter(entry => entry.task.id !== currentSelection())].slice(0, 3), remaining = entries.length - visible.length;
         const unique = new Set(entries.map(({ task }) => task.id)).size;
         const counts = [deadlines.length ? countText(deadlines.length, "deadline") : "", work.length ? countText(work.length, "work session") : ""].filter(Boolean).join(" · ");
         const marker = `<span class="month-kind-markers" aria-hidden="true">${deadlines.length ? `<span class="month-deadline-count">${flag}<b>${deadlines.length}</b></span>` : ""}${work.length ? `<span class="month-work-count">${clock}<b>${work.length}</b></span>` : ""}</span>`;

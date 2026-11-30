@@ -1,0 +1,415 @@
+{
+  "runtime": "158.0.8127.38",
+  "account": "guest demo data",
+  "results": [
+    {
+      "name": "small",
+      "width": 320,
+      "height": 568,
+      "checks": [
+        "end row moves with expanded date panel",
+        "visible intermediate opening frames",
+        "calendar has six complete weeks",
+        "arrow moves day focus",
+        "keyboard day selection updates form and restores focus",
+        "existing start-date shift updates end date",
+        "closing stays mounted and inactive through intermediate frames",
+        "Escape preserves date and keeps editor open",
+        "invalid typed date stays open with feedback",
+        "validation text clears the sticky footer",
+        "typed leap-day deadline applies",
+        "no browser script errors"
+      ],
+      "errors": [],
+      "frames": {
+        "opening": [
+          {
+            "height": 0,
+            "opacity": 0,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 285,
+            "opacity": 0.713017,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 384,
+            "opacity": 0.960568,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 400,
+            "opacity": 0.999681,
+            "phase": "opening",
+            "hidden": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 400,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 115,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 16,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 0,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "checks": [
+        "end row moves with expanded date panel",
+        "visible intermediate opening frames",
+        "calendar has six complete weeks",
+        "arrow moves day focus",
+        "keyboard day selection updates form and restores focus",
+        "existing start-date shift updates end date",
+        "closing stays mounted and inactive through intermediate frames",
+        "Escape preserves date and keeps editor open",
+        "invalid typed date stays open with feedback",
+        "validation text clears the sticky footer",
+        "typed leap-day deadline applies",
+        "navigate end date month",
+        "native dialog cancel closes just the picker",
+        "repeat date bounds disable earlier days",
+        "repeat Last date applies",
+        "rapid reversal settles open",
+        "all-day date retains accessible label",
+        "Today fills all-day date",
+        "saved deadline, all-day work and repeat limit survive reload",
+        "no browser script errors"
+      ],
+      "errors": [],
+      "frames": {
+        "opening": [
+          {
+            "height": 0,
+            "opacity": 0,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 285,
+            "opacity": 0.712752,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 384,
+            "opacity": 0.960526,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 400,
+            "opacity": 0.999684,
+            "phase": "opening",
+            "hidden": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 400,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 115,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 16,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 0,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "landscape",
+      "width": 844,
+      "height": 390,
+      "checks": [
+        "end row moves with expanded date panel",
+        "visible intermediate opening frames",
+        "calendar has six complete weeks",
+        "arrow moves day focus",
+        "keyboard day selection updates form and restores focus",
+        "existing start-date shift updates end date",
+        "closing stays mounted and inactive through intermediate frames",
+        "Escape preserves date and keeps editor open",
+        "invalid typed date stays open with feedback",
+        "validation text clears the sticky footer",
+        "typed leap-day deadline applies",
+        "no browser script errors"
+      ],
+      "errors": [],
+      "frames": {
+        "opening": [
+          {
+            "height": 0,
+            "opacity": 0,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 285,
+            "opacity": 0.713017,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 384,
+            "opacity": 0.960692,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 400,
+            "opacity": 0.999686,
+            "phase": "opening",
+            "hidden": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 400,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 115,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 16,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 0,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "tablet",
+      "width": 835,
+      "height": 1112,
+      "checks": [
+        "end row moves with expanded date panel",
+        "visible intermediate opening frames",
+        "calendar has six complete weeks",
+        "arrow moves day focus",
+        "keyboard day selection updates form and restores focus",
+        "existing start-date shift updates end date",
+        "closing stays mounted and inactive through intermediate frames",
+        "Escape preserves date and keeps editor open",
+        "invalid typed date stays open with feedback",
+        "validation text clears the sticky footer",
+        "typed leap-day deadline applies",
+        "no browser script errors"
+      ],
+      "errors": [],
+      "frames": {
+        "opening": [
+          {
+            "height": 0,
+            "opacity": 0,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 285,
+            "opacity": 0.712501,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 384,
+            "opacity": 0.96061,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 400,
+            "opacity": 0.999683,
+            "phase": "opening",
+            "hidden": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 400,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 114,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 16,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 0,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 900,
+      "checks": [
+        "end row moves with expanded date panel",
+        "visible intermediate opening frames",
+        "calendar has six complete weeks",
+        "arrow moves day focus",
+        "keyboard day selection updates form and restores focus",
+        "existing start-date shift updates end date",
+        "closing stays mounted and inactive through intermediate frames",
+        "Escape preserves date and keeps editor open",
+        "invalid typed date stays open with feedback",
+        "validation text clears the sticky footer",
+        "typed leap-day deadline applies",
+        "navigate end date month",
+        "native dialog cancel closes just the picker",
+        "repeat date bounds disable earlier days",
+        "repeat Last date applies",
+        "rapid reversal settles open",
+        "all-day date retains accessible label",
+        "Today fills all-day date",
+        "saved deadline, all-day work and repeat limit survive reload",
+        "no browser script errors"
+      ],
+      "errors": [],
+      "frames": {
+        "opening": [
+          {
+            "height": 0,
+            "opacity": 0,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 285,
+            "opacity": 0.713565,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 384,
+            "opacity": 0.960779,
+            "phase": "opening",
+            "hidden": false
+          },
+          {
+            "height": 400,
+            "opacity": 0.999685,
+            "phase": "opening",
+            "hidden": false
+          }
+        ],
+        "closing": [
+          {
+            "height": 400,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 115,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 16,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          },
+          {
+            "height": 0,
+            "phase": "closing",
+            "inert": true,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "reduced",
+      "width": 390,
+      "height": 844,
+      "checks": [
+        "end row moves with expanded date panel",
+        "reduced-motion popup settles immediately",
+        "calendar has six complete weeks",
+        "arrow moves day focus",
+        "keyboard day selection updates form and restores focus",
+        "existing start-date shift updates end date",
+        "Escape preserves date and keeps editor open",
+        "invalid typed date stays open with feedback",
+        "validation text clears the sticky footer",
+        "typed leap-day deadline applies",
+        "no browser script errors"
+      ],
+      "errors": [],
+      "frames": {
+        "opening": [],
+        "closing": []
+      }
+    }
+  ]
+}

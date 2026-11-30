@@ -5,7 +5,8 @@ alwaysApply: true
 
 # UI opening and closing transitions
 
-- When creating or editing an expandable section, menu, drawer or dialog, implement a visible transition in both directions. An opening-only animation is incomplete.
+- Include date and time pickers and calendar panels in the same two-way motion requirement as sections, menus, drawers, and dialogs. Apply the [design handbook](../../docs/design-handbook.md) from the actual launcher.
+- Start the opening response on activation. Expand inline panels in the layout and use the shared launcher motion for overlays. Inspect intermediate frames for abrupt snaps.
 - Start closing motion before applying `hidden`, closing/removing the element or retiring its layout space. Preserve final layout without a snap and move related headings/dividers with their content.
 - Reuse the approved motion language and existing transition helpers. Honor explicit requests for instant actions and reduced-motion settings.
 - Keep interactions reversible under rapid clicks, clean up interrupted animations on navigation/context changes and preserve focus, `aria-expanded`, inert state and keyboard access.

@@ -1,0 +1,264 @@
+{
+  "baseline": {
+    "reference": 200,
+    "runtime": "158.0.8127.38",
+    "measurements": {
+      "workDueGap": 12,
+      "dateTimeGap": 127.59375
+    }
+  },
+  "firstRenderedWidths": [
+    128.875,
+    103.125
+  ],
+  "final": {
+    "runtime": "158.0.8127.38",
+    "reference": "https://storage.googleapis.com/support-forums-api/attachment/thread-357322336-12552682244619294599.png",
+    "results": [
+      {
+        "name": "small",
+        "viewport": [
+          320,
+          568
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            258,
+            258
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "phone",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            328,
+            328
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "landscape",
+        "viewport": [
+          844,
+          390
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            414,
+            414
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "tablet",
+        "viewport": [
+          835,
+          1112
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            414,
+            414
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "desktop",
+        "viewport": [
+          1280,
+          900
+        ],
+        "mode": "guest",
+        "input": "mouse and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            414,
+            414
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "dark",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            328,
+            328
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "signed-in",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "isolated signed-in D1 through 0015",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            328,
+            328
+          ],
+          "distinctTints": true,
+          "boxWidth": 240,
+          "endDivider": "1px",
+          "workGaps": [
+            72,
+            74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  "motion": {
+    "runtime": "158.0.8127.38",
+    "mode": "guest",
+    "rapidDisclosure": {
+      "initial": 220,
+      "middle": 197.984375,
+      "final": 220,
+      "closing": true,
+      "opening": true,
+      "endOpen": true,
+      "workOpen": true,
+      "dueAttached": true
+    },
+    "tints": {
+      "rest": "rgb(220, 232, 252)",
+      "hovered": "oklab(0.92802 -0.00481805 -0.0296959)",
+      "held": "oklab(0.913243 -0.00471254 -0.0290481)"
+    },
+    "offline": true,
+    "cache": "v175",
+    "status": "PASS"
+  },
+  "hashes": [
+    "4c7075a83e857d420d7a7245b0b1d77fa5741d9e1998ec806348ffe17119e678  landing/task-editor.css",
+    "7b689f17e132bf3855c819b002ea3ddcb9c17b3f09466383e8350b20b5d3a846  landing/index.html",
+    "ae3128360f3fcfbd972a8af7426a12e0e2f11fec2e49dda194c8ce410f92b38e  landing/service-worker.js"
+  ]
+}

@@ -32,6 +32,7 @@ Use this rule for every native button, role-based button, tab, disclosure, task/
 
 ## Shared requirements
 
+- Default to rounded corners on DuckPlan controls in every state. Use circles or capsules for compact day choices and badges, and use rounded rectangles for denser controls. Where one control sits inside another surface, size the inner radius to follow the outer curve with an even inset. Keep the full hit area, readable labels, visible focus and the two button families' motion. [Apple Human Interface Guidelines — Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Apple’s guidance on control shapes](https://developer.apple.com/videos/play/wwdc2025/356/?time=376).
 - Editable fields and picker launchers also follow `interactive-field-affordance.mdc`: their resting hit areas must remain visibly distinct from surrounding content, with stronger interaction states.
 
 - Every enabled control in either family must have visible hover, activation, keyboard-focus, and reduced-motion feedback. Disabled controls show none of the interaction effects and look unavailable.

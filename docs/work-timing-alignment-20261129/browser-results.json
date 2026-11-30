@@ -1,0 +1,455 @@
+{
+  "baseline": {
+    "runtime": "158.0.8127.38",
+    "reference": 200,
+    "timingWidth": 240,
+    "headerWidth": 330,
+    "timeRightInset": 84
+  },
+  "browser": {
+    "runtime": "158.0.8127.38",
+    "reference": "https://storage.googleapis.com/support-forums-api/attachment/thread-357322336-12552682244619294599.png",
+    "results": [
+      {
+        "name": "small",
+        "viewport": [
+          320,
+          568
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            260,
+            260
+          ],
+          "distinctTints": true,
+          "boxWidth": 252,
+          "endDivider": "1px",
+          "workGaps": [
+            84,
+            86
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "edges": {
+          "insets": [
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 133.078125,
+              "timeWidth": 110.921875
+            },
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 133.078125,
+              "timeWidth": 110.921875
+            }
+          ],
+          "timeHeaderRight": 4,
+          "panelWidth": 252,
+          "fieldsetWidth": 260,
+          "fieldsetInsets": 8,
+          "background": "rgba(0, 0, 0, 0)",
+          "workColor": "rgb(232, 240, 254)",
+          "frame": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "shadow": "none"
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "phone",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 310,
+          "endDivider": "1px",
+          "workGaps": [
+            142,
+            144
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "edges": {
+          "insets": [
+            {
+              "date": 4,
+              "time": 4.015625,
+              "dateWidth": 164.71875,
+              "timeWidth": 137.265625
+            },
+            {
+              "date": 4,
+              "time": 4.015625,
+              "dateWidth": 164.71875,
+              "timeWidth": 137.265625
+            }
+          ],
+          "timeHeaderRight": 4.015625,
+          "panelWidth": 310,
+          "fieldsetWidth": 330,
+          "fieldsetInsets": 20,
+          "background": "rgba(0, 0, 0, 0)",
+          "workColor": "rgb(232, 240, 254)",
+          "frame": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "shadow": "none"
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "landscape",
+        "viewport": [
+          844,
+          390
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 396,
+          "endDivider": "1px",
+          "workGaps": [
+            228,
+            230
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "edges": {
+          "insets": [
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 211.625,
+              "timeWidth": 176.375
+            },
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 211.625,
+              "timeWidth": 176.375
+            }
+          ],
+          "timeHeaderRight": 4,
+          "panelWidth": 396,
+          "fieldsetWidth": 416,
+          "fieldsetInsets": 20,
+          "background": "rgba(0, 0, 0, 0)",
+          "workColor": "rgb(232, 240, 254)",
+          "frame": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "shadow": "none"
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "tablet",
+        "viewport": [
+          835,
+          1112
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 396,
+          "endDivider": "1px",
+          "workGaps": [
+            228,
+            230
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "edges": {
+          "insets": [
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 211.625,
+              "timeWidth": 176.375
+            },
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 211.625,
+              "timeWidth": 176.375
+            }
+          ],
+          "timeHeaderRight": 4,
+          "panelWidth": 396,
+          "fieldsetWidth": 416,
+          "fieldsetInsets": 20,
+          "background": "rgba(0, 0, 0, 0)",
+          "workColor": "rgb(232, 240, 254)",
+          "frame": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "shadow": "none"
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "desktop",
+        "viewport": [
+          1280,
+          900
+        ],
+        "mode": "guest",
+        "input": "mouse and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 396,
+          "endDivider": "1px",
+          "workGaps": [
+            228,
+            230
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "edges": {
+          "insets": [
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 211.625,
+              "timeWidth": 176.375
+            },
+            {
+              "date": 4,
+              "time": 4,
+              "dateWidth": 211.625,
+              "timeWidth": 176.375
+            }
+          ],
+          "timeHeaderRight": 4,
+          "panelWidth": 396,
+          "fieldsetWidth": 416,
+          "fieldsetInsets": 20,
+          "background": "rgba(0, 0, 0, 0)",
+          "workColor": "rgb(232, 240, 254)",
+          "frame": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "shadow": "none"
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "dark",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 310,
+          "endDivider": "1px",
+          "workGaps": [
+            142,
+            144
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "edges": {
+          "insets": [
+            {
+              "date": 4,
+              "time": 4.015625,
+              "dateWidth": 164.71875,
+              "timeWidth": 137.265625
+            },
+            {
+              "date": 4,
+              "time": 4.015625,
+              "dateWidth": 164.71875,
+              "timeWidth": 137.265625
+            }
+          ],
+          "timeHeaderRight": 4.015625,
+          "panelWidth": 310,
+          "fieldsetWidth": 330,
+          "fieldsetInsets": 20,
+          "background": "rgba(0, 0, 0, 0)",
+          "workColor": "rgb(36, 58, 86)",
+          "frame": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "shadow": "none"
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "signed-in",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "isolated signed-in D1 through 0015",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 310,
+          "endDivider": "1px",
+          "workGaps": [
+            142,
+            144
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "edges": {
+          "insets": [
+            {
+              "date": 4,
+              "time": 4.015625,
+              "dateWidth": 164.71875,
+              "timeWidth": 137.265625
+            },
+            {
+              "date": 4,
+              "time": 4.015625,
+              "dateWidth": 164.71875,
+              "timeWidth": 137.265625
+            }
+          ],
+          "timeHeaderRight": 4.015625,
+          "panelWidth": 310,
+          "fieldsetWidth": 330,
+          "fieldsetInsets": 20,
+          "background": "rgba(0, 0, 0, 0)",
+          "workColor": "rgb(232, 240, 254)",
+          "frame": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "shadow": "none"
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  "motionAndCache": {
+    "runtime": "158.0.8127.38",
+    "status": "PASS",
+    "cache": "v178",
+    "reversing": {
+      "closing": true,
+      "reopening": true,
+      "initial": 45,
+      "half": 39.109375,
+      "end": 45,
+      "shown": true
+    },
+    "offlineWidth": 310
+  },
+  "focusedTests": 26,
+  "source": [
+    "5ee9337841335cd0d5259c53c70e5d9406d8fea348410c1d96deb3cfab138b75  landing/index.html",
+    "dc831a98ff4bd8ee07120f9c9c41034670be15e0532205595877ef77467e4a50  landing/task-editor.css",
+    "7235830bd657693e7bc3a621c33cf80236fa9c9ad2a3abbb9ff7f6d9e9328d50  landing/service-worker.js"
+  ]
+}

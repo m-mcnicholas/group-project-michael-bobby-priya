@@ -1,4 +1,4 @@
-const CACHE_VERSION = "duckplan-app-original-duck-preview-v173";
+const CACHE_VERSION = "duckplan-app-original-duck-preview-v188";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -36,10 +36,15 @@ const APP_SHELL = [
   "./assets/duckplan-mascot-v8.png",
   "./planner-model.js",
   "./work-time-range.js",
+  "./scroll-wheel.js",
   "./work-time-wheel.js",
   "./work-repeat.js",
   "./work-repeat-editor.js",
+  "./task-date-calendar.js",
+  "./task-date-picker.js",
   "./calendar-date-presentation.js",
+  "./calendar-relationships.js",
+  "./calendar-relationships.css",
   "./calendar-viewport.js",
   "./calendar-swipe.js",
   "./calendar-date-clarity.css",

@@ -1,0 +1,694 @@
+{
+  "baseline": {
+    "reference": 200,
+    "before": {
+      "rowColor": "rgba(0, 0, 0, 0)",
+      "firstControl": "LABEL",
+      "values": [
+        "rgb(220, 232, 252)",
+        "rgb(220, 232, 252)"
+      ]
+    }
+  },
+  "browser": {
+    "runtime": "158.0.8127.38",
+    "reference": "https://storage.googleapis.com/support-forums-api/attachment/thread-357322336-12552682244619294599.png",
+    "results": [
+      {
+        "name": "small",
+        "viewport": [
+          320,
+          568
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            260,
+            260
+          ],
+          "distinctTints": true,
+          "boxWidth": 252,
+          "endDivider": "1px",
+          "workGaps": [
+            -77,
+            -74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "timing": {
+          "labels": [
+            "Time",
+            "Date"
+          ],
+          "columns": [
+            0,
+            111
+          ],
+          "fieldWidth": 244,
+          "outerRules": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "rows": [
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 83.65625,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            },
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 86.3125,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "phone",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 310,
+          "endDivider": "1px",
+          "workGaps": [
+            -77,
+            -74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "timing": {
+          "labels": [
+            "Time",
+            "Date"
+          ],
+          "columns": [
+            0,
+            137
+          ],
+          "fieldWidth": 302,
+          "outerRules": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "rows": [
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0.015625,
+              "timeLeft": 0,
+              "between": 141.640625,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            },
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0.015625,
+              "timeLeft": 0,
+              "between": 144.296875,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "landscape",
+        "viewport": [
+          844,
+          390
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 396,
+          "endDivider": "1px",
+          "workGaps": [
+            -77,
+            -74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "timing": {
+          "labels": [
+            "Time",
+            "Date"
+          ],
+          "columns": [
+            0,
+            176
+          ],
+          "fieldWidth": 388,
+          "outerRules": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "rows": [
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 227.65625,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            },
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 230.3125,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "tablet",
+        "viewport": [
+          835,
+          1112
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 396,
+          "endDivider": "1px",
+          "workGaps": [
+            -77,
+            -74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "timing": {
+          "labels": [
+            "Time",
+            "Date"
+          ],
+          "columns": [
+            0,
+            176
+          ],
+          "fieldWidth": 388,
+          "outerRules": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "rows": [
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 227.65625,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            },
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 230.3125,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "desktop",
+        "viewport": [
+          1280,
+          900
+        ],
+        "mode": "guest",
+        "input": "mouse and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            416,
+            416
+          ],
+          "distinctTints": true,
+          "boxWidth": 396,
+          "endDivider": "1px",
+          "workGaps": [
+            -77,
+            -74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "timing": {
+          "labels": [
+            "Time",
+            "Date"
+          ],
+          "columns": [
+            0,
+            176
+          ],
+          "fieldWidth": 388,
+          "outerRules": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "rows": [
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 227.65625,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            },
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0,
+              "timeLeft": 0,
+              "between": 230.3125,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "dark",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 310,
+          "endDivider": "1px",
+          "workGaps": [
+            -77,
+            -74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "timing": {
+          "labels": [
+            "Time",
+            "Date"
+          ],
+          "columns": [
+            0,
+            137
+          ],
+          "fieldWidth": 302,
+          "outerRules": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "rows": [
+            {
+              "order": true,
+              "rowColor": "rgb(46, 72, 106)",
+              "expectedColor": "#2e486a",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0.015625,
+              "timeLeft": 0,
+              "between": 141.640625,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            },
+            {
+              "order": true,
+              "rowColor": "rgb(46, 72, 106)",
+              "expectedColor": "#2e486a",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0.015625,
+              "timeLeft": 0,
+              "between": 144.296875,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            }
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "signed-in",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "isolated signed-in D1 through 0015",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "adjacent": true,
+          "sectionWidths": [
+            330,
+            330
+          ],
+          "distinctTints": true,
+          "boxWidth": 310,
+          "endDivider": "1px",
+          "workGaps": [
+            -77,
+            -74
+          ],
+          "aligned": true,
+          "dueAligned": true,
+          "dueFields": [
+            121,
+            121
+          ],
+          "noOverflow": true
+        },
+        "timing": {
+          "labels": [
+            "Time",
+            "Date"
+          ],
+          "columns": [
+            0,
+            137
+          ],
+          "fieldWidth": 302,
+          "outerRules": [
+            "1px",
+            "0px",
+            "1px",
+            "0px"
+          ],
+          "rows": [
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0.015625,
+              "timeLeft": 0,
+              "between": 141.640625,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            },
+            {
+              "order": true,
+              "rowColor": "rgb(220, 232, 252)",
+              "expectedColor": "#dce8fc",
+              "buttonColor": "rgba(0, 0, 0, 0)",
+              "dateColor": "rgba(0, 0, 0, 0)",
+              "valueColors": [
+                "rgba(0, 0, 0, 0)",
+                "rgba(0, 0, 0, 0)"
+              ],
+              "dateRight": 0.015625,
+              "timeLeft": 0,
+              "between": 144.296875,
+              "heights": [
+                44,
+                44
+              ],
+              "noCenterBorder": true,
+              "cue": true
+            }
+          ]
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  "interaction": {
+    "runtime": "158.0.8127.38",
+    "status": "PASS",
+    "hoverAndPress": {
+      "resting": {
+        "color": "rgba(0, 0, 0, 0)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "shadow": "none"
+      },
+      "hover": {
+        "color": "color(srgb 0.813608 0.857373 0.930314)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "shadow": "none"
+      },
+      "pressed": {
+        "color": "color(srgb 0.764471 0.804941 0.872392)",
+        "outline": "rgb(41, 41, 41) none 3px",
+        "shadow": "none"
+      }
+    },
+    "focus": {
+      "focused": true,
+      "visible": true,
+      "outline": "solid"
+    },
+    "reversal": {
+      "before": 45,
+      "during": 39.140625,
+      "after": 45,
+      "closing": true,
+      "opening": true,
+      "hidden": false
+    },
+    "offline": {
+      "first": "work-time-control",
+      "background": "rgb(220, 232, 252)"
+    },
+    "cache": "v179"
+  },
+  "focusedTests": 26,
+  "source": [
+    "2ba92654e234d64bb2973f1b6a95df9b48cce9866b4ffa8fba4f0ff2c842a14e  landing/index.html",
+    "4f1957560a894819e19a3d0b3c0684346a3a8a3b8f20c9a72ad91226167b49e3  landing/task-editor.css",
+    "12d747efdf1d20028ddba32a96ca94a536539d70a691fb818813499decca99e8  landing/service-worker.js"
+  ]
+}

@@ -23,7 +23,7 @@ function fixture(tasks) {
     CALENDAR_START_HOUR: 0, CALENDAR_END_HOUR: 24, selectedDate: date, selectedTaskId: null,
     expandedDeadlineDates: new Set(), calendarFocusSlot: { date, time: "09:00" },
     nowKey: () => "2030-05-01", dateObject: value => new Date(`${value}T12:00`),
-    formatLongDate: value => value, formatTime: value => value, safeText: escape,
+    formatLongDate: value => value, formatShortDate: value => value, formatTime: value => value, safeText: escape,
     taskScheduleText: () => "Scheduled work", Date, Intl,
   });
   vm.runInContext([compactBlockHeight, ...functions].join("\n"), context);

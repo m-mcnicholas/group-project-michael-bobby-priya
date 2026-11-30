@@ -58,6 +58,8 @@ let calendarView = phonePlannerQuery.matches ? "day" : "week";
 let currentFilter = "all";
 let searchTerm = "";
 let selectedTaskId = null;
+let relationshipOverview = null;
+let relationshipNavigation = 0;
 let editingTaskId = null;
 let pendingTaskDraft = null;
 let taskLayout = "list";
@@ -153,9 +155,21 @@ const calendarTaskPreview = window.DuckCalendarTaskPreview.create({
   getView: () => document.body.dataset.view || "calendar",
   getDeadlineGroup: (key, date) => calendarDates.timedDeadlineGroups(tasks, date).find(group => group.key === key),
   onSelectTask: id => { if (selectedTaskId !== id) selectTask(id); },
+  getSelectedTaskId: () => selectedTaskId,
+  navigateRelationship: (id, date, kind) => showTaskRelationship(id, date, kind),
   openTask: options => openModal(options), showToast, reportError,
   setupButtons: setupButtonMaterial, motion: window.DuckPopupMotion,
 });
+const calendarRelationships = window.DuckCalendarRelationships.create({
+  calendar: els.calendar, panel: els.calendarPanel, model: Model,
+  syncViewport: () => calendarViewport?.refresh(),
+  getView: () => document.body.dataset.view || "calendar",
+  isDragging: () => Boolean(calendarDrag || templateDrag),
+  navigate: (id, date) => showTaskRelationship(id, date),
+  openDetails: (id, source) => calendarTaskPreview.open(id, source),
+  setupButtons: setupButtonMaterial, motion: window.DuckPopupMotion,
+});
+window.DuckSelectedRelationship = calendarRelationships;
 
 const taskLibrary = window.DuckPlanLibrary?.create({
   store, getSelectedDate: () => selectedDate, showToast, reportError,
@@ -1047,9 +1061,9 @@ function renderTimeline(dates) {
     const events = workEvents.map(({ task, top, height, left, width, stack, overlapping }) => {
       const info = classInfo(task);
       const timing = Model.taskTiming(task);
-      const workAttributes = task.workRepeat
+      const workAttributes = (task.workRepeat
         ? `data-work-occurrence-date="${date}"`
-        : `data-calendar-drag-task="${task.id}" aria-describedby="calendar-drag-instructions"`;
+        : `data-calendar-drag-task="${task.id}" aria-describedby="calendar-drag-instructions"`) + (height >= 72 && task.dueDate ? ` data-counterpart-hint="${safeText(`⚑ Due ${formatShortDate(task.dueDate)}${task.dueTime ? ` · ${formatTime(task.dueTime)}` : ""}`)}"` : "");
       const workLabel = task.workRepeat ? "Repeating work session" : "Work session";
       return `<button type="button" class="calendar-event-block ${height < CALENDAR_COMPACT_BLOCK_HEIGHT ? "is-short " : ""}${task.id === selectedTaskId ? "selected" : ""}" data-select-task="${task.id}" data-edit-task="${task.id}" data-calendar-kind="work" ${workAttributes} data-overlapping-work="${overlapping}" aria-label="${safeText(`${workLabel}: ${task.title}. ${taskScheduleText(task)}${timing.plannedAfterDeadline ? ". Work ends after deadline" : ""}`).replaceAll('"', "&quot;")}" style="--course-color:${info.color};--course-soft:${info.soft};--course-default-fill:${info.defaultWorkFill || 'initial'};--work-stack:${stack};top:${top}px;height:${height}px;left:${left}%;width:${width}%"><strong>${safeText(task.title)}</strong><small>${formatTime(Model.scheduledParts(task).time)}</small>${timing.plannedAfterDeadline ? '<span class="calendar-work-warning" aria-hidden="true">!</span>' : ""}</button>`;
     }).join("");
@@ -1070,6 +1084,56 @@ function renderTimeline(dates) {
 }
 function renderMonth(dates) {
   return calendarDates.month(tasks, dates, selectedDate);
+}
+function renderRelationshipOverview() {
+  const context = relationshipOverview, task = tasks.find(item => item.id === context?.id);
+  if (!task || task.completed || context.owner !== plannerOwnerVersion) { relationshipOverview = null; return renderMonth(Model.datesForView("month", selectedDate)); }
+  const work = Model.workForDate(task, context.workDate) || task, start = Model.scheduledParts(work);
+  const months = [...new Set([context.workDate.slice(0, 7), task.dueDate.slice(0, 7)])];
+  const mini = months.map(month => {
+    const date = `${month}-01`, dates = Model.datesForView("month", date);
+    const cells = dates.map(day => `<span class="${day.slice(0, 7) !== month ? "outside " : ""}${day === context.workDate ? "work-date " : ""}${day === task.dueDate ? "due-date" : ""}">${Number(day.slice(8))}</span>`).join("");
+    return `<section class="relationship-month" aria-label="${safeText(month)}"><h4>${safeText(new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(dateObject(date)))}</h4><div class="relationship-month-grid" aria-hidden="true">${["S","M","T","W","T","F","S"].map(day => `<span>${day}</span>`).join("")}${cells}</div></section>`;
+  }).join("");
+  const id = safeText(task.id).replaceAll('"', "&quot;");
+  const endpoint = (kind, date, time) => `<button type="button" class="relationship-endpoint selected" data-select-task="${id}" data-edit-task="${id}" data-calendar-kind="${kind}" data-work-occurrence-date="${context.workDate}"><strong>${kind === "work" ? "Work" : "Due"}</strong><span>${safeText(new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(dateObject(date)))}</span><small>${safeText(time)}</small></button>`;
+  return `<section class="calendar-relationship-overview"><h3>${safeText(task.title)}</h3><p>Work → Due · ${safeText(formatShortDate(context.workDate))} – ${safeText(formatShortDate(task.dueDate))}</p><div class="relationship-endpoints">${endpoint("work", context.workDate, Model.isAllDayWork(work) ? "All day" : formatTime(start.time))}${endpoint("deadline", task.dueDate, task.dueTime ? formatTime(task.dueTime) : "Date only")}</div><div class="relationship-months">${mini}</div></section>`;
+}
+function showTaskRelationship(id, occurrenceDate, targetKind = "deadline") {
+  const original = tasks.find(item => item.id === id);
+  if (!original || original.completed) return;
+  const workDate = occurrenceDate && Model.workForDate(original, occurrenceDate) ? occurrenceDate : Model.scheduledParts(original)?.date;
+  if (!workDate || !original.dueDate) return;
+  const owner = plannerOwnerVersion, request = ++relationshipNavigation;
+  const signature = task => JSON.stringify(task);
+  const before = signature(original), fromView = document.body.dataset.view || "calendar";
+  const valid = () => request === relationshipNavigation && owner === plannerOwnerVersion && fromView === (document.body.dataset.view || "calendar") && signature(tasks.find(item => item.id === id)) === before;
+  const begin = () => {
+    if (!valid()) return;
+    if (fromView !== "calendar") applyView("calendar");
+    const views = window.DuckCalendarRelationships.candidates(Model, workDate, original.dueDate, { phone: phonePlannerQuery.matches, selectedDate });
+    const attempt = index => {
+      if (request !== relationshipNavigation || owner !== plannerOwnerVersion || signature(tasks.find(item => item.id === id)) !== before || document.body.dataset.view !== "calendar") return;
+      const candidate = views[index];
+      if (!candidate) return;
+      selectedTaskId = id; selectedDate = candidate.date;
+      relationshipOverview = candidate.view === "overview" ? { id, workDate, owner } : null;
+      calendarView = candidate.view; calendarFocusSlot = { date: workDate, time: Model.scheduledParts(Model.workForDate(original, workDate) || original).time };
+      renderDailyPlan(); renderCalendar(); setupButtonMaterial();
+      calendarRelationships.setOccurrenceDate(workDate);
+      if (candidate.view === "overview") calendarScrollElement().scrollTop = 0;
+      requestAnimationFrame(() => {
+        if (request !== relationshipNavigation || owner !== plannerOwnerVersion || document.body.dataset.view !== "calendar" || signature(tasks.find(item => item.id === id)) !== before) return;
+        if (!calendarRelationships.reveal() && index < views.length - 1) { attempt(index + 1); return; }
+        calendarRelationships.focus(targetKind);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) els.calendar.animate([{ opacity: .65, transform: "scale(.985)" }, { opacity: 1, transform: "scale(1)" }], { duration: window.DuckMotion.duration.control, easing: window.DuckMotion.easing });
+        els.calendarStatus.textContent = `${candidate.view === "overview" ? "Overview" : candidate.view} view. Work ${formatLongDate(workDate)} connected to due ${formatLongDate(original.dueDate)}. ${original.title}`;
+      });
+    };
+    attempt(0);
+  };
+  calendarRelationships.hidePopout();
+  if (calendarTaskPreview.isOpen) calendarTaskPreview.close({ restoreFocus: false, afterClose: begin }); else begin();
 }
 function relevantCalendarMinutes(dates) {
   const work = [];
@@ -1149,6 +1213,10 @@ function renderPhoneWeekStrip(dates) {
 }
 
 function renderCalendar({ autoScroll = false } = {}) {
+  if (relationshipOverview) {
+    const task = tasks.find(item => item.id === relationshipOverview.id);
+    if (!task || task.completed || !task.dueDate || !Model.scheduledParts(task)) { relationshipOverview = null; calendarView = "month"; selectedTaskId = null; }
+  }
   const previousScroll = calendarScrollElement();
   const position = { top: previousScroll.scrollTop, left: previousScroll.scrollLeft };
   const dates = Model.datesForView(calendarView, selectedDate);
@@ -1158,11 +1226,13 @@ function renderCalendar({ autoScroll = false } = {}) {
     ? new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(dateObject(selectedDate))
     : rangeLabel(dates);
   els.calendar.className = `planner-calendar ${calendarView}-view${singleDayWeek ? " phone-single-day" : ""}`;
-  els.calendar.innerHTML = calendarView === "month" ? renderMonth(dates) : renderTimeline(visibleDates);
+  els.calendar.innerHTML = calendarView === "overview" ? renderRelationshipOverview() : calendarView === "month" ? renderMonth(dates) : renderTimeline(visibleDates);
+  if (calendarView === "overview") els.calendarRange.textContent = "Work and due date overview";
   renderPhoneWeekStrip(dates);
   calendarScrollElement().scrollTop = position.top;
   calendarScrollElement().scrollLeft = position.left;
   calendarViewport?.refresh();
+  calendarRelationships.update(tasks, selectedTaskId);
   document.querySelectorAll("[data-calendar-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.calendarView === calendarView)));
   els.calendarStatus.textContent = `${calendarView[0].toUpperCase()}${calendarView.slice(1)} view, ${els.calendarRange.textContent}`;
   if (autoScroll) {
@@ -1346,7 +1416,7 @@ function showToast(message, { actionLabel = "", onAction = null, duration = 2600
   els.toast.classList.add("show");
   toastTimer = setTimeout(hideToast, duration);
 }
-function selectDate(date) { window.DuckTaskCompletion?.cancel(); calendarTaskPreview.close({ immediate: true, restoreFocus: false }); selectedDate = date; selectedTaskId = null; calendarFocusSlot = { date, time: calendarFocusSlot.time }; renderDailyPlan(); renderCalendar({ autoScroll: true }); requestAnimationFrame(() => setupButtonMaterial()); }
+function selectDate(date) { relationshipNavigation += 1; relationshipOverview = null; if (calendarView === "overview") calendarView = "month"; window.DuckTaskCompletion?.cancel(); calendarTaskPreview.close({ immediate: true, restoreFocus: false }); selectedDate = date; selectedTaskId = null; calendarFocusSlot = { date, time: calendarFocusSlot.time }; renderDailyPlan(); renderCalendar({ autoScroll: true }); requestAnimationFrame(() => setupButtonMaterial()); }
 function selectTask(id) {
   window.DuckTaskCompletion?.cancel();
   selectedTaskId = selectedTaskId === id ? null : id;
@@ -1356,6 +1426,7 @@ function selectTask(id) {
     control.classList.toggle("selected", control.dataset.selectTask === selectedTaskId);
   });
   setupButtonMaterial();
+  window.DuckSelectedRelationship?.update(tasks, selectedTaskId);
 }
 
 function focusMovedCalendarTask(taskId) {
@@ -1518,6 +1589,7 @@ function clearCalendarDrag() {
   calendarDrag.ghost?.remove();
   document.body.classList.remove("is-calendar-dragging");
   calendarDrag = null;
+  calendarRelationships.refresh();
 }
 
 function cancelCalendarDrag({ announce = false } = {}) {
@@ -1560,7 +1632,7 @@ function openTaskEditorWithFocus(focusField, editorVersion, ownerVersion) {
     if (!untouched || modalClosing || !els.modal.open || editorVersion !== taskAlertEditorVersion || ownerVersion !== plannerOwnerVersion) return;
     const active = document.activeElement;
     if (!els.modal.contains(active) || active === els.modal || active === els.form || active === els.form.elements.title || active?.id === "close-task-modal") {
-      const target = els.form.elements[focusField] || els.form.elements.title;
+      const target = globalThis.DuckTaskDatePicker?.triggerFor(focusField) || els.form.elements[focusField] || els.form.elements.title;
       target.focus({ preventScroll: true });
       if (modalClosing || !els.modal.open || editorVersion !== taskAlertEditorVersion || ownerVersion !== plannerOwnerVersion || document.activeElement !== target) return;
       const form = els.form, bounds = form.getBoundingClientRect?.(), field = target.getBoundingClientRect?.();
@@ -1668,6 +1740,7 @@ function renderWorkTimingMode(animate = false) {
   document.querySelector("#work-range-help").textContent = allDay
     ? "Shows at the top of the selected day."
     : "Choose when work starts and ends. For overnight work, set the next end date.";
+  window.DuckTaskDatePicker?.sync();
 }
 document.querySelector("#task-schedule-options").addEventListener("toggle", event => {
   if (!event.target.open) renderWorkTimingMode();
@@ -1810,6 +1883,7 @@ function openModal(prefill = {}) {
   workTimeEditor.reset(scheduled?.date || prefill.scheduledDate || "", scheduled?.time || prefill.scheduledTime || "", values.durationMinutes || prefill.durationMinutes || (task ? 45 : 60), Model.scheduledEndAt(values), values.workAllDay);
   renderWorkTimingMode();
   workRepeatEditor.reset(values.workRepeat, store.supportsWorkRepeat !== false);
+  window.DuckTaskDatePicker?.sync();
   const choice = values.reminderChoice;
   els.form.elements.reminderChoice.value = taskReminderChoices.includes(choice) ? choice : "default";
   els.form.elements.actualMinutes.value = task?.actualMinutes ?? "";
@@ -1854,7 +1928,11 @@ function closeModal() {
     refreshReminders({ announce: true });
   });
 }
-els.modal.addEventListener("cancel", (event) => { event.preventDefault(); closeModal(); });
+els.modal.addEventListener("cancel", (event) => {
+  if (event.defaultPrevented) return;
+  event.preventDefault();
+  closeModal();
+});
 els.modal.addEventListener("close", () => {
   if (els.modal.open) return;
   cancelModalFocus();
@@ -1915,7 +1993,9 @@ document.addEventListener("click", (event) => {
   if (calendarItem) {
     const taskId = calendarItem.dataset.selectTask;
     if (selectedTaskId !== taskId) selectTask(taskId);
-    calendarTaskPreview.open(taskId, calendarItem);
+    const task = tasks.find(item => item.id === taskId);
+    if (calendarItem.dataset.calendarKind === "work" && task?.dueDate && !task.completed) calendarRelationships.select(calendarItem, { keyboard: event.detail === 0 });
+    else calendarTaskPreview.open(taskId, calendarItem);
     return;
   }
   const overflow = event.target.closest("[data-deadline-overflow]");
@@ -2195,7 +2275,7 @@ document.addEventListener("drop", (event) => {
   }
   clearTemplateDrag();
 });
-document.querySelectorAll("[data-calendar-view]").forEach((button) => button.addEventListener("click", (event) => commitMaterialAction(button,() => { calendarView = button.dataset.calendarView; renderCalendar({ autoScroll: true }); },event)));
+document.querySelectorAll("[data-calendar-view]").forEach((button) => button.addEventListener("click", (event) => commitMaterialAction(button,() => { relationshipNavigation += 1; relationshipOverview = null; calendarView = button.dataset.calendarView; renderCalendar({ autoScroll: true }); },event)));
 sidebarToggles.forEach((toggle) => toggle.addEventListener("click", event => { event.preventDefault(); const nextOpen = !document.body.classList.contains("sidebar-open"); setTaskPanel(false, false); setSidebar(nextOpen); }));
 els.taskPanelToggle.addEventListener("click", (event) => setTaskPanel(!document.body.classList.contains("task-panel-open"), true, event.currentTarget));
 els.phoneTaskSummary?.addEventListener("click", (event) => setTaskPanel(!document.body.classList.contains("task-panel-open"), true, event.currentTarget));
@@ -2275,7 +2355,7 @@ els.calendar.addEventListener("pointermove", (event) => {
   const distance = Math.hypot(event.clientX - calendarDrag.startX, event.clientY - calendarDrag.startY);
   if (!calendarDrag.started && distance < 5) return;
   event.preventDefault();
-  if (!calendarDrag.started) startCalendarDragPreview();
+  if (!calendarDrag.started) { startCalendarDragPreview(); calendarRelationships.refresh(); }
   updateCalendarDragPosition(event.clientX, event.clientY);
 });
 els.calendar.addEventListener("pointerup", (event) => {
@@ -2360,8 +2440,8 @@ els.form.addEventListener("submit", async (event) => {
   catch (error) {
     const message = document.querySelector("#task-form-error"); message.hidden = false; message.textContent = error.message;
     window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
-    const target = error.control || (error.field ? els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field]
-      : els.form.elements.workRepeatPreset);
+    const target = window.DuckTaskDatePicker?.triggerFor(error.control?.name || error.field) || error.control || (error.field ? els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field]
+      : els.form.querySelector('[data-repeat-field="workRepeatPreset"]:not([hidden])') || els.form.elements.workRepeatPreset);
     target?.focus();
     return;
   }
@@ -2569,6 +2649,8 @@ store.subscribe(({ reason }) => {
   if (reason === "context") { taskListDrag?.cancel(); cancelCalendarDrag(); clearTemplateDrag(); hideToast(); calendarTaskPreview.close({ immediate: true, restoreFocus: false }); expandedDeadlineDates.clear(); }
   const owner = store.user?.id || "local";
   if (owner !== renderedPlannerOwner) {
+    relationshipNavigation += 1; relationshipOverview = null; selectedTaskId = null;
+    if (calendarView === "overview") calendarView = "month";
     calendarTaskPreview.close({ immediate: true, restoreFocus: false }); expandedDeadlineDates.clear();
     viewTransitions.cancel();
     renderedPlannerOwner = owner;

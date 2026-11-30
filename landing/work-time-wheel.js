@@ -6,7 +6,9 @@
   const details = document.querySelector("#task-schedule-options");
   const modal = document.querySelector("#task-modal");
   const motion = window.DuckExpansionMotion;
-  if (!form || !details || !modal || !motion) return;
+  const wheel = window.DuckScrollWheel;
+  if (!form || !details || !modal || !motion || !wheel) return;
+  const { make, createColumn, selectIndex, selectedIndex } = wheel;
 
   const format = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
   const hour12 = format.resolvedOptions().hour12;
@@ -24,83 +26,14 @@
     .map(part => part.type).filter(type => Object.hasOwn(columnSpecs, type));
   let current = null;
 
-  function make(tag, className, content) {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (content) element.textContent = content;
-    return element;
-  }
-
-  function currentIndex(column) {
-    const height = column.options[0].offsetHeight;
-    return height ? Math.max(0, Math.min(column.options.length - 1, Math.round(column.element.scrollTop / height))) : column.index;
-  }
-
-  function paint(column) {
-    const index = currentIndex(column);
-    column.options[column.index]?.classList.remove("selected");
-    column.options[index].classList.add("selected");
-    column.index = index;
-    column.element.setAttribute("aria-valuenow", String(index % column.count + column.minimum));
-    column.element.setAttribute("aria-valuetext", column.options[index].textContent);
-  }
-
-  function selectIndex(column, index) {
-    const next = Math.max(0, Math.min(column.options.length - 1, index));
-    column.element.scrollTo({ top: next * column.options[0].offsetHeight, behavior: "instant" });
-    paint(column);
-  }
-
-  function createColumn(type) {
-    const { label, values } = columnSpecs[type];
-    const element = make("div", "work-wheel-column");
-    const minimum = type === "hour" && hour12 ? 1 : 0;
-    const cyclic = type !== "dayPeriod";
-    const options = (cyclic ? [...values, ...values, ...values] : values)
-      .map(value => make("div", "work-wheel-option", value));
-    const count = values.length;
-    const center = cyclic ? count : 0;
-    const column = { element, options, minimum, count, center, index: 0 };
-    element.tabIndex = 0;
-    element.dataset.wheelPart = type;
-    element.setAttribute("role", "spinbutton");
-    element.setAttribute("aria-label", label);
-    element.setAttribute("aria-valuemin", String(minimum));
-    element.setAttribute("aria-valuemax", String(values.length - 1 + minimum));
-    for (const option of options) option.setAttribute("aria-hidden", "true");
-    element.append(...options);
-    element.addEventListener("scroll", () => paint(column), { passive: true });
-    if (cyclic) element.addEventListener("scrollend", () => {
-      if (column.index < center || column.index >= center + count) {
-        selectIndex(column, center + column.index % count);
-      }
-    });
-    element.addEventListener("click", event => {
-      const index = options.indexOf(event.target);
-      if (index !== -1) selectIndex(column, index);
-    });
-    element.addEventListener("keydown", event => {
-      const index = currentIndex(column);
-      const steps = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 };
-      if (Object.hasOwn(steps, event.key)) {
-        const next = index + steps[event.key];
-        selectIndex(column, cyclic ? center + (next + count) % count : next);
-      } else if (event.key === "Home") selectIndex(column, center);
-      else if (event.key === "End") selectIndex(column, center + count - 1);
-      else return;
-      event.preventDefault();
-    });
-    return column;
-  }
-
   function close({ apply = false, restoreFocus = false } = {}) {
     if (!current) return;
     const { input, panel, trigger, columns } = current;
     current = null;
     if (apply) {
-      const hourIndex = currentIndex(columns.hour) % columns.hour.count;
-      const hour = hour12 ? (hourIndex + 1) % 12 + currentIndex(columns.dayPeriod) * 12 : hourIndex;
-      const minute = currentIndex(columns.minute) % columns.minute.count;
+      const hourIndex = selectedIndex(columns.hour);
+      const hour = hour12 ? (hourIndex + 1) % 12 + selectedIndex(columns.dayPeriod) * 12 : hourIndex;
+      const minute = selectedIndex(columns.minute);
       const time = [hour, minute].map(part => String(part).padStart(2, "0")).join(":");
       if (input.value !== time) {
         input.value = time;
@@ -118,9 +51,12 @@
       return;
     }
     close();
+    form.dispatchEvent(new CustomEvent("duck-wheel-open", { detail: trigger }));
     const panel = document.getElementById(trigger.getAttribute("aria-controls"));
     const input = form.elements[trigger.dataset.timeField];
-    const columns = Object.fromEntries(order.map(type => [type, createColumn(type)]));
+    const columns = Object.fromEntries(order.map(type => [type, createColumn({
+      ...columnSpecs[type], part: type, cyclic: type !== "dayPeriod", minimum: type === "hour" && hour12 ? 1 : 0,
+    })]));
     const rail = make("div", "work-wheel-rail");
     const actions = make("div", "work-wheel-actions");
     const cancel = make("button", "text-link", "Cancel");
@@ -158,6 +94,7 @@
   form.addEventListener("input", event => {
     if (event.target.name === "workAllDay" && event.target.checked) close();
   });
+  form.addEventListener("duck-wheel-open", event => { if (current && current.trigger !== event.detail) close(); });
   form.addEventListener("submit", () => close({ apply: true }), true);
   form.addEventListener("reset", () => close());
   form.addEventListener("keydown", event => {
@@ -165,6 +102,11 @@
     event.preventDefault();
     close({ restoreFocus: true });
   });
+  modal.addEventListener("cancel", event => {
+    if (!current) return;
+    event.preventDefault();
+    close({ restoreFocus: true });
+  }, true);
   details.addEventListener("toggle", () => { if (!details.open) close(); });
   modal.addEventListener("close", () => close());
 })();

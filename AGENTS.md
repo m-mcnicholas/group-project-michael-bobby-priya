@@ -18,7 +18,11 @@ The Daily progress pond uses a right-facing side-profile swimming duck; other ma
 
 ## UI Opening and Closing Transitions
 
+The [DuckPlan design handbook](docs/design-handbook.md) covers two-way motion for app-owned panels, including date and time pickers.
+
 All UI editing must include transitions for both expansion/opening and collapse/closing of affected sections, menus, drawers and dialogs. Keep content mounted until closing finishes; preserve explicit instant-action preferences, reduced motion, focus and rapid reversal. Follow `.cursor/rules/ui-transition-requirement.mdc`. This design rule does not authorize public deployment or native bundle synchronization.
+
+Use the [DuckPlan inline scroll wheel skill](.cursor/skills/duckplan-scroll-wheel/SKILL.md) for time wheels. Repeat, Frequency, and Ends use animated drawer lists.
 
 ## Mandatory Mobile UI Verification
 

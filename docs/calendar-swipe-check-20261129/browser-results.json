@@ -1,0 +1,321 @@
+{
+  "local": {
+    "runtime": "158.0.8127.38",
+    "input": "CDP Input.dispatchTouchEvent, not DOM-dispatched touch events",
+    "results": [
+      {
+        "width": 390,
+        "height": 844,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "phoneStrip": "PASS"
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 695
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "reduce": true,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "phoneStrip": "PASS"
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 758
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "phoneStrip": "PASS"
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 695
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "width": 835,
+        "height": 1112,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "ipadNativePan": "PASS",
+            "pan": {
+              "left": 211,
+              "max": 211
+            }
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 642
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  "hosted": {
+    "runtime": "158.0.8127.38",
+    "input": "CDP Input.dispatchTouchEvent, not DOM-dispatched touch events",
+    "results": [
+      {
+        "width": 390,
+        "height": 844,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "phoneStrip": "PASS"
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 695
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "reduce": true,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "phoneStrip": "PASS"
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 757
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "phoneStrip": "PASS"
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 695
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "width": 835,
+        "height": 1112,
+        "checks": [
+          {
+            "mode": "day",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "day"
+          },
+          {
+            "mode": "week",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "week"
+          },
+          {
+            "mode": "month",
+            "left": "PASS",
+            "right": "PASS",
+            "unit": "month"
+          },
+          {
+            "ipadNativePan": "PASS",
+            "pan": {
+              "left": 211,
+              "max": 211
+            }
+          },
+          {
+            "verticalScroll": "PASS",
+            "scrollTop": 642
+          },
+          {
+            "tapAddCancel": "PASS"
+          }
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  "features": {
+    "runtime": "158.0.8127.38",
+    "results": [
+      {
+        "name": "phone",
+        "viewport": [
+          390,
+          844
+        ],
+        "input": "emulated touch and keyboard",
+        "additionalNotifications": 2,
+        "seriesCompletion": true,
+        "status": "PASS"
+      }
+    ]
+  },
+  "automated": 37
+}

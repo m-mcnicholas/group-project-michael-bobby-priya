@@ -1,0 +1,18 @@
+{
+  "runtime": "158.0.8127.38",
+  "status": "PASS",
+  "resting": "rgb(220, 232, 252)",
+  "hovered": "oklab(0.92802 -0.00481805 -0.0296959)",
+  "held": "oklab(0.913243 -0.00471254 -0.0290481)",
+  "reversal": {
+    "closing": true,
+    "opening": true,
+    "inMotion": true,
+    "initial": 45,
+    "middle": 39.109375,
+    "end": 45,
+    "settled": true,
+    "frames": 15
+  },
+  "escapeClosedWheel": true
+}

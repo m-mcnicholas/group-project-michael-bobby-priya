@@ -1,0 +1,361 @@
+{
+  "baseline": {
+    "border": "1px",
+    "headingCenter": 365.2109375,
+    "fieldsetTop": 355.140625,
+    "headingHeight": 20.140625,
+    "viewport": [
+      512,
+      746
+    ]
+  },
+  "browser": {
+    "runtime": "158.0.8127.38",
+    "results": [
+      {
+        "name": "small",
+        "viewport": [
+          320,
+          568
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "panelColor": "rgb(255, 243, 176)",
+          "accentSoft": "#fff3b0",
+          "controlColors": [
+            "color(srgb 0.989216 0.891176 0.517647)",
+            "color(srgb 0.989216 0.891176 0.517647)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 40,
+          "fieldStart": 40,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            44,
+            44
+          ],
+          "widths": [
+            292,
+            292
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "phone",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "panelColor": "rgb(255, 243, 176)",
+          "accentSoft": "#fff3b0",
+          "controlColors": [
+            "color(srgb 0.989216 0.891176 0.517647)",
+            "color(srgb 0.989216 0.891176 0.517647)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 40,
+          "fieldStart": 40,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            44,
+            44
+          ],
+          "widths": [
+            362,
+            362
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "reported",
+        "viewport": [
+          512,
+          746
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "panelColor": "rgb(255, 243, 176)",
+          "accentSoft": "#fff3b0",
+          "controlColors": [
+            "color(srgb 0.989216 0.891176 0.517647)",
+            "color(srgb 0.989216 0.891176 0.517647)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 58,
+          "fieldStart": 58,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            44,
+            44
+          ],
+          "widths": [
+            448,
+            448
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "landscape",
+        "viewport": [
+          844,
+          390
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "panelColor": "rgb(255, 243, 176)",
+          "accentSoft": "#fff3b0",
+          "controlColors": [
+            "color(srgb 0.989216 0.891176 0.517647)",
+            "color(srgb 0.989216 0.891176 0.517647)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 224,
+          "fieldStart": 224,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            44,
+            44
+          ],
+          "widths": [
+            448,
+            448
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "tablet",
+        "viewport": [
+          835,
+          1112
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "panelColor": "rgb(255, 243, 176)",
+          "accentSoft": "#fff3b0",
+          "controlColors": [
+            "color(srgb 0.989216 0.891176 0.517647)",
+            "color(srgb 0.989216 0.891176 0.517647)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 219.5,
+          "fieldStart": 219.5,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            44,
+            44
+          ],
+          "widths": [
+            448,
+            448
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "desktop",
+        "viewport": [
+          1280,
+          900
+        ],
+        "mode": "guest",
+        "input": "mouse and keyboard",
+        "geometry": {
+          "panelColor": "rgb(255, 243, 176)",
+          "accentSoft": "#fff3b0",
+          "controlColors": [
+            "color(srgb 0.989216 0.891176 0.517647)",
+            "color(srgb 0.989216 0.891176 0.517647)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 442,
+          "fieldStart": 442,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            40,
+            40
+          ],
+          "widths": [
+            448,
+            448
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "dark",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "guest",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "panelColor": "rgb(72, 64, 39)",
+          "accentSoft": "#484027",
+          "controlColors": [
+            "color(srgb 0.45 0.395098 0.231373)",
+            "color(srgb 0.45 0.395098 0.231373)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 40,
+          "fieldStart": 40,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            44,
+            44
+          ],
+          "widths": [
+            362,
+            362
+          ]
+        },
+        "status": "PASS"
+      },
+      {
+        "name": "signed-in",
+        "viewport": [
+          390,
+          844
+        ],
+        "mode": "signed in local D1 fixture",
+        "input": "emulated touch and keyboard",
+        "geometry": {
+          "panelColor": "rgb(255, 243, 176)",
+          "accentSoft": "#fff3b0",
+          "controlColors": [
+            "color(srgb 0.989216 0.891176 0.517647)",
+            "color(srgb 0.989216 0.891176 0.517647)"
+          ],
+          "groupColors": [
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)"
+          ],
+          "dividerHeight": 1,
+          "dividerStart": 40,
+          "fieldStart": 40,
+          "headingGap": 12,
+          "borderWidths": [
+            "0px",
+            "0px"
+          ],
+          "legendHidden": true,
+          "inputHeights": [
+            44,
+            44
+          ],
+          "widths": [
+            362,
+            362
+          ]
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  "interactionAndCache": {
+    "runtime": "158.0.8127.38",
+    "status": "PASS",
+    "cache": "duckplan-app-original-duck-preview-v181",
+    "hover": {
+      "color": "color(srgb 0.989216 0.891176 0.517647)",
+      "outline": "none",
+      "shadow": "none"
+    },
+    "press": {
+      "color": "color(srgb 0.922941 0.832745 0.489098)",
+      "outline": "none",
+      "shadow": "color(srgb 0.160784 0.160784 0.160784 / 0.09) 0px 1px 3px 0px inset"
+    },
+    "reversal": {
+      "closing": true,
+      "opening": true,
+      "retained": true,
+      "initial": 689,
+      "mid": 605.921875,
+      "final": 689,
+      "open": true
+    },
+    "offline": "rgb(255, 243, 176)"
+  },
+  "focusedTests": 74,
+  "source": [
+    "e177cf11d494e49a3409120ce5b213196b07e9e06a259f88995bf52bcd58e3ab  landing/index.html",
+    "7f8331d3c435bd553c1f057576d89ff88b7759b563b2169917289ff742e81e61  landing/task-editor.css",
+    "0104a093eadb2a59370ff11b1c90c140672cee9cb59cd21d7d5d08331910902b  landing/work-alerts.css",
+    "7680c7792de64e8b483189a3a1d8cd8b74a0c7d81c3ca08db8133c15578d3c8b  landing/service-worker.js"
+  ]
+}

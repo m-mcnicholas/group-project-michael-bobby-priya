@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="./planner-ui.css?v=phone-planner-20261112" />
     <link rel="stylesheet" href="./duck-theme.css?v=original-bill-happy-eyes-20261122" />
     <link rel="stylesheet" href="./planner-library.css?v=assignment-tints-20261126" />
-    <link rel="stylesheet" href="./work-alerts.css?v=work-alerts-20261114" />
+    <link rel="stylesheet" href="./work-alerts.css?v=yellow-alerts-20261129" />
     <link rel="stylesheet" href="./task-matrix.css?v=product-feedback-20261112" />
     <link rel="stylesheet" href="./product-feedback.css?v=product-feedback-20261112" />
     <link rel="stylesheet" href="./personal-notes.css?v=contextual-add-20261112" />
@@ -20,9 +20,10 @@
     <link rel="stylesheet" href="./phone-navigation.css?v=phone-navigation-20261112" />
     <link rel="stylesheet" href="./calendar-library-tabs.css?v=template-library-20261113" />
     <link rel="stylesheet" href="./page-stack.css?v=calendar-outline-20261113" />
-    <link rel="stylesheet" href="./calendar-date-clarity.css?v=repeat-work" />
+    <link rel="stylesheet" href="./calendar-date-clarity.css?v=rounded-day-controls-20261129" />
     <link rel="stylesheet" href="./calendar-task-preview.css?v=independent-timing-tints-20261126" />
-    <link rel="stylesheet" href="./task-editor.css?v=repeat-work" />
+    <link rel="stylesheet" href="./calendar-relationships.css?v=20261130" />
+    <link rel="stylesheet" href="./task-editor.css?v=repeat-drawer-20261130" />
     <link rel="stylesheet" href="./task-list-categories.css?v=task-card-tints-20261126" />
     <link rel="stylesheet" href="./planner-actions.css?v=mobile-ui-20261124" />
     <meta name="application-name" content="DuckPlan" />
@@ -234,11 +235,13 @@
       <div class="modal-heading"><div class="modal-duck" data-duck-state="focused" aria-hidden="true"></div><div><p class="section-kicker" id="modal-kicker">Plan your work</p><h2 id="modal-title">New task</h2></div><button class="close-button" type="button" id="close-task-modal" aria-label="Close">×</button></div>
       <div class="task-editor-content">
       <label class="task-editor-title"><span class="sr-only">Task name (required)</span><input name="title" required maxlength="80" placeholder="Add title" /></label>
+      <div class="task-editor-timing">
       <details class="schedule-disclosure editor-work" id="task-schedule-options"><summary role="button" aria-controls="task-work-fields"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="editor-summary-label"><span id="task-work-label">Add work time</span><span class="editor-summary-copy" id="task-work-summary">Optional</span></span></summary>
         <fieldset class="form-section" id="task-work-fields"><legend class="sr-only">Scheduled work</legend>
-          <label class="work-all-day"><span>All day</span><input name="workAllDay" type="checkbox" role="switch" /></label>
-          <div class="work-column-headings" aria-hidden="true"><span>Date</span><span>Time</span></div>
-          <div class="schedule-grid">
+          <div class="work-date-time">
+            <label class="work-all-day"><span>All day</span><input name="workAllDay" type="checkbox" role="switch" /></label>
+            <div class="work-column-headings" aria-hidden="true"><span>Date</span><span class="work-time-heading">Time</span></div>
+            <div class="schedule-grid">
             <div class="work-endpoint" role="group" aria-labelledby="task-work-start-label">
               <span class="sr-only" id="task-work-start-label">Start</span>
               <div class="work-endpoint-fields">
@@ -261,24 +264,41 @@
               </div>
               <div id="end-time-wheel" class="work-time-wheel" hidden></div>
             </div>
+            </div>
           </div>
           <input name="durationMinutes" type="hidden" value="60" />
           <p class="field-help" id="work-range-help">Choose when work starts and ends. For overnight work, set the next end date. This does not change the deadline.</p>
           <div class="work-repeat">
-            <label class="work-repeat-choice"><span>Repeat</span><select name="workRepeatPreset" aria-describedby="work-repeat-help">
-              <option value="">Does not repeat</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
-              <option value="weekdays">Weekdays</option>
-              <option value="custom">Custom…</option>
-            </select></label>
+            <div class="work-repeat-choice">
+              <span id="work-repeat-label">Repeat</span>
+              <div class="work-repeat-select">
+                <select name="workRepeatPreset" aria-labelledby="work-repeat-label" hidden>
+                  <option value="">Does not repeat</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                  <option value="weekdays">Weekdays</option>
+                  <option value="custom">Custom…</option>
+                </select>
+                <button class="work-repeat-trigger" type="button" data-repeat-field="workRepeatPreset" aria-label="Repeat" aria-describedby="work-repeat-value work-repeat-help" aria-controls="workRepeatPreset-drawer" aria-expanded="false">
+                  <span id="work-repeat-value" data-repeat-value="workRepeatPreset">Does not repeat</span>
+                </button>
+              </div>
+            </div>
+            <div class="work-repeat-drawer" id="workRepeatPreset-drawer" role="group" aria-labelledby="work-repeat-label" hidden></div>
             <div id="work-repeat-custom" class="work-repeat-custom" hidden>
               <div class="work-repeat-pair">
                 <label>Every<input name="workRepeatInterval" type="number" min="1" max="99" step="1" inputmode="numeric" value="1" /></label>
-                <label>Frequency<select name="workRepeatFrequency"><option value="daily">Days</option><option value="weekly">Weeks</option><option value="monthly">Months</option><option value="yearly">Years</option></select></label>
+                <div class="work-repeat-select">
+                  <span class="work-repeat-field-label" id="work-repeat-frequency-label">Frequency</span>
+                  <select name="workRepeatFrequency" aria-labelledby="work-repeat-frequency-label" hidden><option value="daily">Days</option><option value="weekly">Weeks</option><option value="monthly">Months</option><option value="yearly">Years</option></select>
+                  <button class="work-repeat-trigger" type="button" data-repeat-field="workRepeatFrequency" aria-label="Frequency" aria-describedby="work-repeat-frequency-value" aria-controls="workRepeatFrequency-drawer" aria-expanded="false">
+                    <span id="work-repeat-frequency-value" data-repeat-value="workRepeatFrequency">Weeks</span>
+                  </button>
+                </div>
               </div>
+              <div class="work-repeat-drawer" id="workRepeatFrequency-drawer" role="group" aria-labelledby="work-repeat-frequency-label" hidden></div>
               <fieldset id="work-repeat-weekdays" hidden><legend>Repeat on</legend>
                 <div class="work-repeat-days">
                   <label><input type="checkbox" name="workRepeatDay" value="1" aria-label="Monday" /><span aria-hidden="true">M</span></label>
@@ -290,8 +310,15 @@
                   <label><input type="checkbox" name="workRepeatDay" value="0" aria-label="Sunday" /><span aria-hidden="true">S</span></label>
                 </div>
               </fieldset>
-              <label>Ends<select name="workRepeatEnd"><option value="">Does not end</option><option value="until">On a date</option><option value="count">After a number of sessions</option></select></label>
-              <label id="work-repeat-until" hidden>Last date<input name="workRepeatUntil" type="date" /></label>
+              <div class="work-repeat-select">
+                <span class="work-repeat-field-label" id="work-repeat-end-label">Ends</span>
+                <select name="workRepeatEnd" aria-labelledby="work-repeat-end-label" hidden><option value="">Does not end</option><option value="until">On a date</option><option value="count">After a number of sessions</option></select>
+                <button class="work-repeat-trigger" type="button" data-repeat-field="workRepeatEnd" aria-label="Ends" aria-describedby="work-repeat-end-value" aria-controls="workRepeatEnd-drawer" aria-expanded="false">
+                  <span id="work-repeat-end-value" data-repeat-value="workRepeatEnd">Does not end</span>
+                </button>
+              </div>
+              <div class="work-repeat-drawer" id="workRepeatEnd-drawer" role="group" aria-labelledby="work-repeat-end-label" hidden></div>
+              <div id="work-repeat-until" hidden><label>Last date<input name="workRepeatUntil" type="date" /></label></div>
               <label id="work-repeat-count" hidden>Number of sessions<input name="workRepeatCount" type="number" min="1" max="730" step="1" inputmode="numeric" value="10" /></label>
             </div>
             <p id="work-repeat-help" class="field-help" hidden></p>
@@ -300,12 +327,14 @@
         </fieldset>
       </details>
       <details class="task-editor-deadline" id="task-deadline-options"><summary role="button" aria-controls="task-deadline-fields"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg><span class="editor-summary-label"><span id="task-deadline-label">Add due date</span><span class="editor-summary-copy" id="task-deadline-summary">Optional</span></span></summary><fieldset class="form-section" id="task-deadline-fields"><legend class="sr-only">Deadline</legend><div class="editor-deadline-fields"><label>Due date<input name="dueDate" type="date" /></label><label>Due time <span class="sr-only">(optional)</span><input name="dueTime" type="time" /></label></div><p class="field-help">No time means end of day. Work time stays independent.</p><button type="button" class="text-link work-clear-button" data-clear-due-date>Remove due date</button></fieldset></details>
-      <details class="plain-disclosure" id="task-alarm-options"><summary><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8Zm4 11h4"/></svg><span class="editor-summary-label">Alerts<span class="editor-summary-copy" id="task-alert-summary"></span></span></summary>
-        <fieldset class="form-section"><legend id="task-alarm-legend">Ringing alarm</legend><label class="work-alert-toggle"><input name="alarmEnabled" type="checkbox" checked /><span>Ringing alarm</span></label><p id="task-alarm-help">Ringing alarms are available in the iPhone app.</p><label><span id="alarm-date-label">Alarm date and time</span><input name="alarmAt" type="datetime-local" aria-describedby="task-alarm-help alarm-link-status" /></label><div class="work-alert-link"><small id="alarm-link-status">Follows work start</small><button type="button" class="secondary-button" data-follow-alert="alarm" data-button-icon="clock" data-button-tone="quiet">Use work start</button></div><div id="native-alarm-options" class="form-grid" hidden><label>Alarm sound<select name="alarmSound"><option value="system">iPhone default</option><option value="gentle">Gentle chime</option><option value="bright">Bright bells</option></select></label><label>Snooze<select name="alarmSnooze"><option value="0">Off</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label></div>
+      </div>
+      <details class="editor-alerts" id="task-alarm-options"><summary role="button"><svg class="editor-row-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8Zm4 11h4"/></svg><span class="editor-summary-label">Alerts<span class="editor-summary-copy" id="task-alert-summary"></span></span></summary>
+        <fieldset class="form-section"><legend class="sr-only" id="task-alarm-legend">Ringing alarm</legend><label class="work-alert-toggle"><input name="alarmEnabled" type="checkbox" checked /><span>Ringing alarm</span></label><p id="task-alarm-help">Ringing alarms are available in the iPhone app.</p><label><span id="alarm-date-label">Alarm date and time</span><input name="alarmAt" type="datetime-local" aria-describedby="task-alarm-help alarm-link-status" /></label><div class="work-alert-link"><small id="alarm-link-status">Follows work start</small><button type="button" class="secondary-button" data-follow-alert="alarm" data-button-icon="clock" data-button-tone="quiet">Use work start</button></div><div id="native-alarm-options" class="form-grid" hidden><label>Alarm sound<select name="alarmSound"><option value="system">iPhone default</option><option value="gentle">Gentle chime</option><option value="bright">Bright bells</option></select></label><label>Snooze<select name="alarmSnooze"><option value="0">Off</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label></div>
           <div class="work-extra-alerts" data-extra-alerts="alarm"></div>
           <button type="button" class="text-link add-work-alert" data-add-alert="alarm">Add another alarm</button>
         </fieldset>
-        <fieldset class="form-section"><legend>Normal notification</legend><label class="work-alert-toggle"><input name="notificationEnabled" type="checkbox" checked /><span>Normal notification</span></label><p id="task-notification-help">Shows a normal banner or an in-app reminder when it is time to start.</p><label>Notification date and time<input name="notificationAt" type="datetime-local" aria-describedby="task-notification-help notification-link-status" /></label><div class="work-alert-link"><small id="notification-link-status">Follows alarm time</small><button type="button" class="secondary-button" data-follow-alert="notification" data-button-icon="bell" data-button-tone="quiet">Use alarm time</button></div>
+        <hr class="work-alert-divider" aria-hidden="true" />
+        <fieldset class="form-section"><legend class="sr-only">Normal notification</legend><label class="work-alert-toggle"><input name="notificationEnabled" type="checkbox" checked /><span>Normal notification</span></label><p id="task-notification-help">Shows a normal banner or an in-app reminder when it is time to start.</p><label>Notification date and time<input name="notificationAt" type="datetime-local" aria-describedby="task-notification-help notification-link-status" /></label><div class="work-alert-link"><small id="notification-link-status">Follows alarm time</small><button type="button" class="secondary-button" data-follow-alert="notification" data-button-icon="bell" data-button-tone="quiet">Use alarm time</button></div>
           <div class="work-extra-alerts" data-extra-alerts="notification"></div>
           <button type="button" class="text-link add-work-alert" data-add-alert="notification">Add another notification</button>
           <p id="task-alarm-account" hidden><a class="secondary-button" id="task-alarm-signup" href="https://duckplan-latest.ocs-learning.workers.dev/#settings" target="_blank" rel="noopener noreferrer">Sign up <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></p></fieldset>
@@ -343,7 +372,8 @@
     <script src="./work-time-range.js?v=work-time-wheel"></script>
     <script src="./calendar-viewport.js?v=immediate-working-spring-20261119"></script>
     <script src="./calendar-swipe.js?v=calendar-swipe-20261120-final"></script>
-    <script src="./calendar-date-presentation.js?v=repeat-work"></script>
+    <script src="./calendar-date-presentation.js?v=relationships-20261130"></script>
+    <script src="./calendar-relationships.js?v=20261130"></script>
     <script src="./planner-ui.js?v=full-day-calendar-20261114"></script>
     <script src="./ical-parser.js"></script>
     <script src="./cloud-config.js"></script>
@@ -362,7 +392,7 @@
     <script src="./motion-tokens.js?v=content-morph-20261115"></script>
     <script src="./view-transitions.js?v=fluid-slide-20261113"></script>
     <script src="./popup-motion.js?v=optional-timing-20261126"></script>
-    <script src="./calendar-task-preview.js?v=repeat-work"></script>
+    <script src="./calendar-task-preview.js?v=relationships-20261130"></script>
     <script src="./page-navigation-feedback.js?v=two-button-rules-1"></script>
     <script src="./button-interactions.js?v=local-buttons-1"></script>
     <script src="./phone-navigation.js?v=phone-navigation-20261112"></script>
@@ -376,9 +406,12 @@
     <script src="./completion-demo.js?v=section-fade-20261122"></script>
     <script src="./task-list-groups.js?v=task-categories-20261122"></script>
     <script src="./task-pages.js?v=large-task-lists-20261125"></script>
-    <script src="./work-time-wheel.js?v=1"></script>
-    <script src="./work-repeat-editor.js?v=1"></script>
-    <script src="./app.js?v=repeat-work"></script>
+    <script src="./scroll-wheel.js?v=1"></script>
+    <script src="./work-time-wheel.js?v=2"></script>
+    <script src="./work-repeat-editor.js?v=repeat-drawer-20261130"></script>
+    <script src="./task-date-calendar.js?v=1"></script>
+    <script src="./task-date-picker.js?v=2"></script>
+    <script src="./app.js?v=relationships-20261130"></script>
     <script src="./account-entry.js?v=github-signin-20261124"></script>
     <script src="./task-editor.js?v=schedule-alerts-20261127"></script>
     <script src="./duck-mascot.js?v=original-bill-happy-eyes-20261122"></script>
