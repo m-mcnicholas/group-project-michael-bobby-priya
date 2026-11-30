@@ -1,5 +1,11 @@
 # Current native app version
 
+## November 30 public release
+
+The existing local `DuckPlan-iOS/ios/DuckPlan.xcodeproj` is synchronized to website `03ef151`, cache188. Public Worker: `9e6d6348-85f0-4e92-86d3-1fb3470f0c02`. Generic iOS and Simulator builds pass with all143 native landing files verified; all730 native checkout tests pass. Native code, signing, approved icon and production API are preserved.
+
+Actual simulator runtime verification is BLOCKED by a stalled CoreSimulator launch, including a bounded retry. No physical installation or delivery test ran. The older portable GitHub app branch below is unchanged. See [the current public release record](../docs/public-release-20261130/README.md).
+
 ## November 25 local app release
 
 The existing local project `DuckPlan-iOS/ios/DuckPlan.xcodeproj` now bundles approved website `edd60c4`, cache153. The public website runs Worker version `3633265e-9405-470a-925c-a84f66f8c0d0`. Both simulator and generic iOS Debug builds passed unsigned, and all133 bundled web files match the synchronized source with documented native overlays. Native signing, alarms, notifications, icon and production API are preserved.
