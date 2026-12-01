@@ -24,7 +24,12 @@ function fixture({ nativeFocus = "close", immediate = false, geometry = null } =
     scrollIntoView(options) { scrollCalls.push({ name, options }); },
     getBoundingClientRect() { const top = (geometry?.positions?.[name] ?? (name === "title" ? 110 : 600)) - form.scrollTop; return { top, bottom: top + 40 }; },
   }]));
-  const form = { id: "task-form", tagName: "FORM", elements: fields, focus() { document.activeElement = form; focusCalls.push("form"); modal.fire("focusin", form); } };
+  const form = { id: "task-form", tagName: "FORM", elements: fields,
+    querySelector(selector) {
+      const rect = geometry?.sticky?.[selector];
+      return rect ? { getBoundingClientRect: () => rect } : null;
+    },
+    focus() { document.activeElement = form; focusCalls.push("form"); modal.fire("focusin", form); } };
   let scrollTop = geometry?.scrollTop || 0;
   Object.defineProperty(form, "scrollTop", { get: () => scrollTop, set: value => { scrollTop = value; scrollCalls.push({ name: "form", top: value }); } });
   if (geometry) Object.assign(form, { clientTop: 2, clientHeight: 200, scrollHeight: geometry.scrollHeight ?? 1000, getBoundingClientRect: () => ({ top: 100, bottom: 304 }) });
@@ -164,4 +169,16 @@ test("Add due date focuses its date field without overriding early user intent",
     assert.equal(f.document.activeElement, f.fields.dueDate); assert.equal(f.listenerCount(), 0);
   }
   const f = fixture(); f.open("dueDate"); f.fields.notes.focus(); f.settle(); assert.equal(f.document.activeElement, f.fields.notes);
+});
+
+test("initial timing fields scroll clear of the sticky heading and save buttons", () => {
+  const sticky = { ".modal-heading": { bottom: 148 }, ".modal-actions": { top: 246 } };
+  const due = fixture({ geometry: { sticky, positions: { dueDate: 222 } } });
+  due.open("dueDate"); due.settle();
+  assert.equal(due.form.scrollTop, 24);
+  assert.equal(due.fields.dueDate.getBoundingClientRect().bottom, 238);
+  const work = fixture({ geometry: { sticky, scrollTop: 72, positions: { scheduledDate: 204 } } });
+  work.open(); work.settle();
+  assert.equal(work.form.scrollTop, 48);
+  assert.equal(work.fields.scheduledDate.getBoundingClientRect().top, 156);
 });

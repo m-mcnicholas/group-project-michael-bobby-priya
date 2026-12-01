@@ -8,6 +8,11 @@
   border-radius: 28px; color: var(--ink-deep);
 }
 .motion-preview .task-modal::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.motion-preview #task-modal[open][data-inline-anchor]:not([data-popup-staged],[data-popup-motion]) {
+  inset-block: var(--task-editor-anchor-top,0px) 0;
+  margin-block: 0 auto;
+  translate: 0 min(0px,calc(100dvh - var(--task-editor-anchor-top) - 16px - 100%));
+}
 .motion-preview .task-modal form {
   box-sizing: border-box; margin: 0; padding: 0; max-height: calc(100dvh - 32px); overflow: auto;
   border: 0; border-radius: 28px; background: var(--card);
@@ -15,6 +20,7 @@
   scroll-padding: 60px 0 76px;
 }
 .motion-preview .task-modal form::before { display: none; }
+.motion-preview .task-modal :is(#task-form,.task-timing-panel-surface) { overflow-anchor: none; }
 .motion-preview .task-modal .modal-heading {
   position: sticky; top: 0; z-index: 5; align-items: center; gap: 8px;
   min-height: 44px; margin: 0; padding: 8px 16px 0 20px; background: var(--card);
@@ -63,11 +69,11 @@
   box-shadow: var(--task-timing-shadow);
 }
 .motion-preview .task-modal .task-editor-timing > details { margin: 0; }
-.motion-preview .task-modal .task-editor-timing > .editor-work,
+.motion-preview .task-modal .task-editor-timing > :is(.editor-work,[data-add-task-timing="work"]),
 .motion-preview .task-modal .task-editor-timing > .editor-work > summary {
   border-radius: var(--task-timing-radius) var(--task-timing-radius) 0 0;
 }
-.motion-preview .task-modal .task-editor-timing > .task-editor-deadline {
+.motion-preview .task-modal .task-editor-timing > :is(.task-editor-deadline,[data-add-task-timing="due"]) {
   border-block-start: 1px solid var(--task-timing-divider);
   border-radius: 0 0 var(--task-timing-radius) var(--task-timing-radius);
 }
@@ -75,7 +81,7 @@
 .motion-preview .task-modal .task-editor-timing > .task-editor-deadline:not([open]) > summary {
   border-radius: 0 0 var(--task-timing-radius) var(--task-timing-radius);
 }
-.motion-preview .task-modal .work-date-time {
+.motion-preview .task-modal .timing-date-time {
   box-sizing: border-box;
   padding-inline: 4px;
   border-block: 1px solid var(--task-timing-divider);
@@ -105,49 +111,49 @@
   opacity: 0; visibility: hidden; pointer-events: none;
 }
 .motion-preview .task-modal .work-endpoint { display: grid; min-width: 0; gap: 0; }
-.motion-preview .task-modal :is(.work-column-headings,.work-endpoint-fields) { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 0; }
-.motion-preview .task-modal .work-column-headings { color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 500; }
-.motion-preview .task-modal .work-column-headings span { padding-inline: 4px; }
-.motion-preview .task-modal .work-column-headings span:last-child { text-align: end; }
-.motion-preview .task-modal .work-endpoint-fields { background: var(--task-editor-field); }
+.motion-preview .task-modal :is(.timing-column-headings,.timing-field-row) { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 0; }
+.motion-preview .task-modal .timing-column-headings { color: var(--muted); font-size: 12px; line-height: 18px; font-weight: 500; }
+.motion-preview .task-modal .timing-column-headings span { padding-inline: 4px; }
+.motion-preview .task-modal .timing-column-headings span:last-child { text-align: end; }
+.motion-preview .task-modal .timing-field-row { background: var(--task-editor-field); }
 .motion-preview .task-modal .work-endpoint-fields label { position: relative; display: block; background: transparent; box-shadow: none; }
 .motion-preview .task-modal .work-endpoint-fields input { height: 44px; min-height: 44px; padding-inline: 4px; background: transparent; font-size: 16px; }
 .motion-preview .task-modal .work-endpoint-fields input::-webkit-date-and-time-value { text-align: left; }
-.motion-preview .task-modal .work-field-value {
+.motion-preview .task-modal .timing-field-value {
   box-sizing: border-box; display: flex; align-items: center; width: max-content; max-width: 100%; min-height: 32px;
   padding: 4px; border-radius: 6px; pointer-events: none; font-size: 16px; line-height: 20px; font-weight: 400;
   transition: background-color 140ms ease;
 }
-.motion-preview .task-modal .work-field-value,
+.motion-preview .task-modal .timing-field-value,
 .motion-preview .task-modal .work-endpoint-fields label:has(input[data-work-presented="false"])::before {
   text-decoration: underline dotted color-mix(in srgb,var(--ink-deep) 42%,transparent);
   text-underline-offset: 3px;
 }
-.motion-preview .task-modal .work-endpoint-fields label > .work-field-value {
+.motion-preview .task-modal .work-endpoint-fields label > .timing-field-value {
   position: absolute; inset: 50% auto auto 0; transform: translateY(-50%);
 }
-.motion-preview .task-modal .work-time-control { display: grid; justify-items: end; min-width: 0; }
-.motion-preview .task-modal .work-time-trigger {
+.motion-preview .task-modal .timing-time-control { display: grid; justify-items: end; min-width: 0; }
+.motion-preview .task-modal .timing-time-trigger {
   display: flex; align-items: center; justify-content: flex-end;
   min-height: 44px; padding: 0; border: 0; background: transparent; box-shadow: none;
 }
-.motion-preview .task-modal :is(.work-time-trigger,.is-work-date .task-date-trigger) {
+.motion-preview .task-modal :is(.timing-time-trigger,.is-timing-date .task-date-trigger) {
   inline-size: fit-content; min-inline-size: 44px; max-inline-size: 100%;
 }
-.motion-preview .task-modal :is(.task-editor-timing > details > summary,.editor-alerts > summary,.task-date-trigger,.work-time-trigger,.work-repeat-trigger):is(:hover,:active,.interaction-pressed,.interaction-released) {
+.motion-preview .task-modal :is(.task-editor-timing > details > summary,.editor-alerts > summary,.task-date-trigger,.timing-time-trigger,.alert-time-trigger,.alert-lead-trigger,.work-repeat-trigger):is(:hover,:active,.interaction-pressed,.interaction-released) {
   transform: none; filter: none; box-shadow: none;
 }
-.motion-preview .task-modal .work-endpoint-fields :is(.task-date-trigger,.work-time-trigger):focus-visible { outline: none; }
-.motion-preview .task-modal .work-endpoint-fields :is(.task-date-trigger,.work-time-trigger):focus-visible .work-field-value {
+.motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger):focus-visible { outline: none; }
+.motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger):focus-visible .timing-field-value {
   outline: 1px solid var(--task-timing-focus); outline-offset: 1px;
 }
-.motion-preview .task-modal .work-endpoint-fields :is(.task-date-trigger,.work-time-trigger):is(:hover,[aria-expanded="true"]) .work-field-value {
+.motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger):is(:hover,[aria-expanded="true"]) .timing-field-value {
   background: color-mix(in srgb,var(--task-editor-field) 93%,var(--ink-deep));
 }
-.motion-preview .task-modal .work-endpoint-fields :is(.task-date-trigger,.work-time-trigger):is(:active,.interaction-pressed) .work-field-value {
+.motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger):is(:active,.interaction-pressed) .timing-field-value {
   background: color-mix(in srgb,var(--task-editor-field) 86%,var(--ink-deep));
 }
-.motion-preview .task-modal .work-endpoint-fields :is(.task-date-trigger,.work-time-trigger)[aria-invalid="true"] .work-field-value { outline: 1px solid #be6551; }
+.motion-preview .task-modal .timing-field-row :is(.task-date-trigger,.timing-time-trigger)[aria-invalid="true"] .timing-field-value { outline: 1px solid #be6551; }
 .motion-preview .task-modal .task-date-control { display: grid; align-content: start; gap: 3px; min-width: 0; }
 .motion-preview .task-modal .task-date-caption { color: var(--ink-deep); font-size: 12px; }
 .motion-preview .task-modal .task-date-trigger {
@@ -155,11 +161,11 @@
   padding: 5px 8px; border: 0; border-radius: 8px; color: var(--ink-deep);
   background: var(--task-editor-field); font-size: 14px; overflow-wrap: anywhere;
 }
-.motion-preview .task-modal .is-work-date .task-date-trigger { justify-self: start; padding: 0; background: transparent; }
-.motion-preview .task-modal .task-date-control:not(.is-work-date) .task-date-trigger:is(:hover,[aria-expanded="true"]) {
+.motion-preview .task-modal .is-timing-date .task-date-trigger { justify-self: start; padding: 0; background: transparent; }
+.motion-preview .task-modal .task-date-control:not(.is-timing-date) .task-date-trigger:is(:hover,[aria-expanded="true"]) {
   background: color-mix(in srgb,var(--task-editor-field) 90%,var(--ink-deep));
 }
-.motion-preview .task-modal .task-date-control:not(.is-work-date) .task-date-trigger:is(:active,.interaction-pressed) {
+.motion-preview .task-modal .task-date-control:not(.is-timing-date) .task-date-trigger:is(:active,.interaction-pressed) {
   background: color-mix(in srgb,var(--task-editor-field) 81%,var(--ink-deep));
 }
 .motion-preview .task-modal :is(.task-date-trigger,.task-date-panel button):focus-visible {
@@ -236,13 +242,13 @@
 .motion-preview .task-modal .work-endpoint-fields input[data-work-presented="false"]:not(:focus)::-webkit-datetime-edit { opacity: 0; }
 .motion-preview .task-modal .work-endpoint-fields label:has(input:focus)::before { visibility: hidden; }
 .motion-preview .task-modal .work-endpoint-fields input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.motion-preview .task-modal .work-endpoint-fields input:focus + .work-field-value { visibility: hidden; }
-.motion-preview .task-modal .work-endpoint-fields label:hover :is(.work-field-value),
+.motion-preview .task-modal .work-endpoint-fields input:focus + .timing-field-value { visibility: hidden; }
+.motion-preview .task-modal .work-endpoint-fields label:hover .timing-field-value,
 .motion-preview .task-modal .work-endpoint-fields label:hover::before { background: color-mix(in srgb,var(--task-editor-field) 90%,var(--ink-deep)); }
-.motion-preview .task-modal .work-endpoint-fields label:active .work-field-value,
+.motion-preview .task-modal .work-endpoint-fields label:active .timing-field-value,
 .motion-preview .task-modal .work-endpoint-fields label:active::before { background: color-mix(in srgb,var(--task-editor-field) 84%,var(--ink-deep)); }
 .motion-preview .task-modal .work-endpoint-fields input:focus { background: var(--task-editor-field); }
-@media (prefers-reduced-motion: reduce) { .motion-preview .task-modal .work-field-value,.motion-preview .task-modal .work-endpoint-fields label::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .motion-preview .task-modal .timing-field-value,.motion-preview .task-modal .work-endpoint-fields label::before { transition: none; } }
 .motion-preview .task-modal :is(#task-work-fields,#task-deadline-fields) { padding-inline: 10px; }
 .motion-preview .task-modal .work-repeat {
   margin-top: 12px;
@@ -263,6 +269,11 @@
 .motion-preview .task-modal .work-repeat-trigger::after {
   content: ""; flex: 0 0 6px; height: 6px;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.motion-preview .task-modal [data-repeat-field="workRepeatPreset"]::after { content: none; }
+.motion-preview .task-modal .work-repeat-popup-icon {
+  flex: 0 0 18px; width: 18px; height: 18px; stroke: currentColor;
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--accent);
 }
 .motion-preview .task-modal .work-repeat-trigger:not(:disabled):is(:hover,[aria-expanded="true"]) {
   background: color-mix(in srgb,var(--task-editor-field) 93%,var(--ink-deep));
@@ -309,10 +320,203 @@
 .motion-preview .task-modal .form-section > legend:not(.sr-only) { float: none; margin: 0 0 8px; padding: 0; font-size: 13px; font-weight: 600; }
 .motion-preview .task-modal .form-section > p,
 .motion-preview .task-modal .field-help { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 17px; font-weight: 400; }
-.motion-preview .task-modal #task-detail-options > :not(summary) { margin-left: 42px; margin-right: 10px; }
-.motion-preview .task-modal #task-detail-options > label { margin-top: 10px; }
-.motion-preview .task-modal .editor-work { --task-editor-field: #dce8fc; background: #e8f0fe; }
-.motion-preview .task-modal .task-editor-deadline { --task-editor-field: #f6dedd; background: #fbeeed; }
+.motion-preview .task-modal :is(#task-detail-options,#actual-time-options) {
+  --task-extra-tint: 17%;
+  --task-editor-field: var(--card);
+  margin-top: 8px;
+  box-shadow: var(--task-timing-shadow);
+}
+.motion-preview .task-modal #task-detail-options {
+  background-image: linear-gradient(105deg,
+    color-mix(in srgb,#d96f63 var(--task-extra-tint),var(--card)),
+    color-mix(in srgb,#d2a31f var(--task-extra-tint),var(--card)),
+    color-mix(in srgb,#3e946d var(--task-extra-tint),var(--card)),
+    color-mix(in srgb,#538fc5 var(--task-extra-tint),var(--card)),
+    color-mix(in srgb,#7d6fbd var(--task-extra-tint),var(--card)));
+}
+.motion-preview .task-modal #actual-time-options {
+  background-color: color-mix(in srgb,#329992 calc(var(--task-extra-tint) + 4%),var(--card));
+}
+:root[data-theme="dark"] .motion-preview .task-modal :is(#task-detail-options,#actual-time-options) { --task-extra-tint: 28%; }
+.motion-preview .task-modal :is(#task-detail-options,#actual-time-options) > summary { -webkit-tap-highlight-color: transparent; }
+.motion-preview .task-modal :is(#task-detail-options,#actual-time-options)[open] > summary {
+  border-end-start-radius: 0; border-end-end-radius: 0;
+}
+.motion-preview .task-modal :is(#task-detail-options,#actual-time-options) > summary:is(:hover,:focus-visible) {
+  background: color-mix(in srgb,var(--ink-deep) 6%,transparent);
+}
+.motion-preview .task-modal :is(#task-detail-options,#actual-time-options) > summary:is(:active,.interaction-pressed) {
+  background: color-mix(in srgb,var(--ink-deep) 12%,transparent);
+  box-shadow: inset 0 1px 3px color-mix(in srgb,var(--ink-deep) 9%,transparent);
+}
+.motion-preview .task-modal :is(#task-detail-options,#actual-time-options) > summary:focus-visible {
+  outline: 2px solid var(--task-timing-focus);
+  outline-offset: -2px;
+}
+.motion-preview .task-modal :is(#task-detail-options,#actual-time-options) .editor-summary-copy { color: var(--ink); }
+.motion-preview .task-modal #task-detail-summary::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-end: 5px;
+  vertical-align: -1px;
+  border: 1px solid color-mix(in srgb,var(--ink-deep) 35%,transparent);
+  border-radius: 50%;
+  background: var(--task-class-color,var(--muted)) padding-box;
+}
+.motion-preview .task-modal #task-detail-options > :not(summary) { margin-inline: 42px 10px; }
+.motion-preview .task-modal #task-detail-options .form-grid > label:has(select[name="urgency"]) { grid-column: 1 / -1; }
+.motion-preview .task-modal #task-detail-options > label { margin-top: 10px; padding-bottom: 10px; }
+.motion-preview .task-modal #task-class-resources { padding-bottom: 10px; }
+.motion-preview .task-modal #actual-time-options .form-section { min-inline-size: 0; }
+.motion-preview .task-modal :is(.editor-work,[data-add-task-timing="work"],.task-timing-panel[data-timing-kind="work"]) {
+  --task-editor-field: #dce8fc;
+  --task-timing-surface: #e8f0fe;
+}
+.motion-preview .task-modal :is(.task-editor-deadline,[data-add-task-timing="due"]) {
+  --task-editor-field: #f6dedd;
+  --task-timing-surface: #fbeeed;
+}
+.motion-preview .task-modal :is(.editor-work,.task-editor-deadline) { background: var(--task-timing-surface); }
+.motion-preview .task-modal .task-editor-timing > .task-add-timing {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; margin: 0; padding: 8px 10px;
+  border: 0; background: var(--task-timing-surface); box-shadow: none; color: var(--ink-deep);
+  font-size: 14px; line-height: 20px; font-weight: 600; text-align: start; cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+.motion-preview .task-modal .task-editor-timing > .task-add-timing[data-add-task-timing="due"] {
+  /* Match the closed drawer header so replacing the Add row starts in place. */
+  min-height: 51px;
+  border-block-start: 1px solid var(--task-timing-divider);
+}
+.motion-preview .task-modal .task-editor-timing > .task-add-timing:is(:hover,:focus-visible) {
+  background: var(--task-editor-field); transform: none; filter: none; box-shadow: none;
+}
+.motion-preview .task-modal .task-editor-timing > .task-add-timing:is(:active,.interaction-pressed) {
+  background: color-mix(in srgb,var(--task-editor-field) 91%,var(--ink-deep));
+  box-shadow: inset 0 1px 3px color-mix(in srgb,var(--ink-deep) 10%,transparent); transform: none; filter: none;
+}
+.motion-preview .task-modal .task-editor-timing > .task-add-timing:focus-visible {
+  outline: 2px solid var(--task-timing-focus); outline-offset: -3px;
+}
+.motion-preview .task-modal .task-add-timing .editor-row-icon { color: currentColor; }
+.motion-preview .task-modal .task-timing-panel {
+  position: fixed; inset: 0; box-sizing: border-box; width: min(392px,calc(100% - 28px)); max-width: none;
+  max-height: calc(100dvh - 28px); margin: auto; padding: 0; border: 0; border-radius: 22px;
+  overflow: visible; background: transparent; color: var(--ink-deep);
+}
+.motion-preview .task-modal .task-timing-panel:focus { outline: none; }
+.motion-preview .task-modal .task-timing-panel::backdrop { background: color-mix(in srgb,#211d12 26%,transparent); }
+.motion-preview .task-modal .task-timing-panel[data-popup-motion="opening"]::backdrop {
+  animation: popup-backdrop-in var(--motion-popupOpen,240ms) var(--motion-ease,ease) both;
+}
+.motion-preview .task-modal .task-timing-panel[data-popup-motion="closing"]::backdrop {
+  animation: popup-backdrop-out var(--motion-popupClose,300ms) var(--motion-ease,ease) both;
+}
+.motion-preview .task-modal .task-timing-panel-surface {
+  position: relative; z-index: 3; box-sizing: border-box; max-height: calc(100dvh - 28px);
+  border: 1px solid var(--task-timing-divider); border-radius: inherit; background: var(--task-timing-surface);
+  box-shadow: 0 14px 42px #211d1238; overflow: auto; overscroll-behavior: contain; scroll-padding: 62px 0 68px;
+}
+.motion-preview .task-modal .task-timing-panel[data-popup-staged] > .task-timing-panel-surface {
+  height: 100%; max-height: 100%;
+}
+.motion-preview .task-modal .task-timing-panel[data-popup-motion] > .task-timing-panel-surface {
+  background: transparent; border-color: transparent; box-shadow: none;
+}
+.motion-preview .task-modal :is(.task-timing-panel-heading,.task-timing-panel-actions) {
+  position: sticky; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+  background: color-mix(in srgb,var(--task-timing-surface) 46%,var(--card));
+}
+.motion-preview .task-modal .task-timing-panel-heading {
+  top: 0; min-height: 52px; justify-content: space-between; border-block-end: 1px solid var(--task-timing-divider);
+}
+.motion-preview .task-modal .task-timing-panel-heading h2 {
+  margin: 0; font-size: 17px; line-height: 22px; font-weight: 650; overflow-wrap: anywhere;
+}
+.motion-preview .task-modal .task-timing-panel-body > details { margin: 0; border: 0; border-radius: 0; background: transparent; }
+.motion-preview .task-modal .task-timing-panel-body > details > summary { display: none; }
+.motion-preview .task-modal .task-timing-panel-body #task-work-fields { padding: 10px 14px; }
+.motion-preview .task-modal .task-timing-panel-actions {
+  bottom: 0; min-height: 56px; justify-content: flex-end; border-block-start: 1px solid var(--task-timing-divider);
+}
+.motion-preview .task-modal .task-timing-panel-actions button { min-height: 44px; padding-inline: 18px; border-radius: 999px; }
+.motion-preview .task-modal .task-timing-panel-actions button:focus-visible {
+  outline: 2px solid var(--task-timing-focus); outline-offset: 2px;
+}
+.motion-preview .task-modal .work-repeat-dialog {
+  inset: var(--repeat-popup-top,auto) auto var(--repeat-popup-bottom,auto) var(--repeat-popup-left,0px);
+  width: var(--repeat-popup-width,min(340px,calc(100% - 20px))); margin: 0;
+  max-height: var(--repeat-popup-height,calc(100dvh - 20px)); transform-origin: top center;
+  border-radius: 24px;
+}
+.motion-preview .task-modal .work-repeat-dialog[data-repeat-placement="above"] { transform-origin: bottom center; }
+.motion-preview .task-modal .work-repeat-dialog[data-popup-layout="anchored"] > .task-timing-panel-surface {
+  max-height: var(--repeat-popup-height,calc(100dvh - 20px));
+  background: var(--task-timing-surface); border-color: var(--task-timing-divider);
+  box-shadow: 0 14px 42px #211d1238; scroll-padding: 64px 0 12px;
+}
+.motion-preview .task-modal .work-repeat-dialog .task-timing-panel-body { position: relative; }
+.motion-preview .task-modal .work-repeat-dialog .task-timing-panel-heading {
+  justify-content: flex-start; gap: 6px; padding: 4px 10px 4px 6px;
+}
+.motion-preview .task-modal .work-repeat-dialog .task-timing-panel-heading h2 {
+  flex: 1 1 auto; min-inline-size: 0; padding-inline-start: 2px;
+}
+.motion-preview .task-modal .work-repeat-dialog .task-timing-panel-heading button {
+  flex: 0 0 auto; min-inline-size: 44px; min-block-size: 44px;
+}
+.motion-preview .task-modal .work-repeat-dialog :is([data-repeat-back],[data-repeat-dismiss]) {
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  color: var(--ink-deep); background: transparent; box-shadow: none; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.motion-preview .task-modal .work-repeat-dialog [data-repeat-back] { font-size: 26px; }
+.motion-preview .task-modal .work-repeat-dialog :is([data-repeat-back],[data-repeat-dismiss]):hover {
+  background: var(--task-editor-field);
+}
+.motion-preview .task-modal .work-repeat-dialog :is([data-repeat-back],[data-repeat-dismiss]):is(:active,.interaction-pressed) {
+  background: color-mix(in srgb,var(--task-editor-field) 86%,var(--ink-deep));
+}
+.motion-preview .task-modal .work-repeat-dialog .task-timing-panel-heading button:focus-visible {
+  outline: 2px solid var(--task-timing-focus); outline-offset: -2px;
+}
+.motion-preview .task-modal .work-repeat-dialog [data-repeat-done] {
+  padding-inline: 15px; border-radius: 999px;
+}
+.motion-preview .task-modal .work-repeat-presets {
+  display: grid; gap: 0; padding: 5px 8px 8px;
+}
+.motion-preview .task-modal .work-repeat-presets .work-repeat-option {
+  justify-content: flex-start; gap: 17px; min-block-size: 46px;
+  padding-inline: 13px; border-radius: 11px; font-size: 15px;
+}
+.motion-preview .task-modal .work-repeat-presets .work-repeat-option::before {
+  content: ""; flex: 0 0 17px; block-size: 17px; box-sizing: border-box;
+  border: 1.5px solid var(--muted); border-radius: 50%;
+}
+.motion-preview .task-modal .work-repeat-presets .work-repeat-option[aria-pressed="true"]::before {
+  border-color: var(--ink-deep);
+  background: radial-gradient(circle, currentColor 36%, transparent 40%);
+}
+.motion-preview .task-modal .work-repeat-presets .work-repeat-option[aria-pressed="true"]::after { content: none; }
+.motion-preview .task-modal .work-repeat-dialog .work-repeat-custom { padding: 12px 14px 16px; }
+.motion-preview .task-modal .work-repeat-dialog .work-repeat-custom > .work-repeat-error { margin: 0 0 10px; }
+.motion-preview .task-modal .work-repeat-dialog .work-repeat-custom > .work-repeat-pair { margin-top: 0; }
+.motion-preview .task-modal .work-repeat-dialog :is(.work-repeat-custom > fieldset,.work-repeat-custom > .work-repeat-select) {
+  padding-block-start: 10px; border-block-start: 1px solid var(--task-timing-divider);
+}
+.motion-preview .task-modal .work-repeat-dialog .work-repeat-days label { isolation: isolate; background: transparent; }
+.motion-preview .task-modal .work-repeat-dialog .work-repeat-days label::before {
+  content: ""; position: absolute; z-index: -1;
+  inline-size: min(100%, 34px); aspect-ratio: 1; border: 1px solid var(--task-timing-divider);
+  border-radius: 50%; background: var(--task-editor-field);
+}
+.motion-preview .task-modal .work-repeat-dialog .work-repeat-days label:has(:checked)::before { background: #39699d; }
+.motion-preview .task-modal .work-repeat-dialog .work-repeat-custom :is(.work-repeat-trigger,input[type="number"],.task-date-trigger) {
+  min-block-size: 44px;
+}
 .motion-preview .task-modal :is(.task-editor-timing > details,.editor-alerts) > summary:is(:hover,:focus-visible) {
   background: var(--task-editor-field);
 }
@@ -323,12 +527,9 @@
 .motion-preview .task-modal :is(.task-editor-timing > details,.editor-alerts) > summary:focus-visible {
   outline: 1px solid var(--task-timing-focus); outline-offset: -2px;
 }
-.motion-preview .task-modal .editor-deadline-fields {
-  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;
-  max-inline-size: calc(15rem + 8px);
-}
-.motion-preview .task-modal .editor-deadline-fields :is(input[type="date"],input[type="time"]) { padding-inline: 6px; }
-.motion-preview .task-modal :is(.editor-deadline-fields,#task-alarm-options) input:is([type="date"],[type="time"],[type="datetime-local"]) {
+.motion-preview .task-modal .deadline-time-value { gap: 4px; }
+.motion-preview .task-modal .deadline-time-value .editor-row-icon { flex-basis: 16px; width: 16px; height: 16px; }
+.motion-preview .task-modal #task-alarm-options input:is([type="date"],[type="time"],[type="datetime-local"]) {
   box-shadow: var(--task-timing-shadow);
 }
 .motion-preview .task-modal :is(input[type="date"],input[type="time"],input[type="datetime-local"]):focus-visible {
@@ -352,18 +553,62 @@
   background: color-mix(in srgb,var(--task-editor-field) 40%,var(--accent-soft));
   color: var(--ink); box-shadow: none;
 }
-.motion-preview .task-modal .editor-alerts :is(.work-extra-alert-heading button,#task-alarm-signup) {
+.motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger) {
+  --alert-control-fill: var(--task-editor-field);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px;
+  background: var(--alert-control-fill); color: var(--ink-deep); text-align: start; font-size: 16px; line-height: 20px;
+  box-shadow: var(--task-timing-shadow); overflow-wrap: anywhere;
+}
+.motion-preview .task-modal .alert-timing-icon {
+  flex: 0 0 18px; width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.motion-preview .task-modal .alert-lead-trigger {
+  --alert-control-fill: color-mix(in srgb,var(--task-editor-field) 87%,var(--alert-field-tone));
+  margin-block-start: 6px;
+  font-weight: 600;
+}
+.motion-preview .task-modal .alert-lead-value { flex: 1 1 auto; min-inline-size: 0; }
+.motion-preview .task-modal .alert-lead-caret { transition: transform 160ms ease; }
+.motion-preview .task-modal .alert-lead-trigger[aria-expanded="true"] .alert-lead-caret { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .motion-preview .task-modal .alert-lead-caret { transition: none; }
+}
+.motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger):not(:disabled):is(:hover,[aria-expanded="true"]) {
+  background: color-mix(in srgb,var(--alert-control-fill) 93%,var(--ink-deep));
+}
+.motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger):not(:disabled):is(:active,.interaction-pressed) {
+  background: color-mix(in srgb,var(--alert-control-fill) 86%,var(--ink-deep));
+}
+.motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger):disabled {
+  background: color-mix(in srgb,var(--task-editor-field) 40%,var(--accent-soft));
+  color: var(--muted); box-shadow: none;
+}
+.motion-preview .task-modal :is(.alert-time-trigger,.alert-lead-trigger):focus-visible { outline: 2px solid var(--task-timing-focus); outline-offset: -2px; }
+.motion-preview .task-modal .alert-time-trigger[aria-invalid="true"] { box-shadow: inset 0 0 0 1px #be6551; }
+.motion-preview .task-modal :is(.alert-time-wheel,.deadline-time-wheel) {
+  padding: 4px; border-radius: 12px;
+  background: color-mix(in srgb,var(--task-editor-field) 55%,var(--task-timing-surface,var(--accent-soft)));
+}
+.motion-preview .task-modal .alert-time-date { padding-bottom: 4px; }
+.motion-preview .task-modal .alert-time-date-trigger { width: 100%; justify-content: space-between; gap: 6px; }
+.motion-preview .task-modal .alert-time-date-trigger::before { content: "Date"; font-size: 12px; color: var(--muted); }
+.motion-preview .task-modal .alert-time-date-trigger .task-date-value { overflow-wrap: anywhere; }
+.motion-preview .task-modal :is(.alert-time-wheel,.deadline-time-wheel) .work-wheel-actions { flex-wrap: wrap; gap: 4px; }
+.motion-preview .task-modal :is(.alert-time-wheel,.deadline-time-wheel) .work-wheel-actions button { padding-inline: 8px; }
+.motion-preview .task-modal .editor-alerts .work-extra-alert-heading button {
   background: var(--task-editor-field);
 }
-.motion-preview .task-modal .editor-alerts :is(.work-extra-alert-heading button,#task-alarm-signup):is(:hover,:focus-visible) {
+.motion-preview .task-modal .editor-alerts .work-extra-alert-heading button:is(:hover,:focus-visible) {
   background: color-mix(in srgb,var(--task-editor-field) 92%,var(--ink-deep));
 }
-.motion-preview .task-modal .editor-alerts :is(.work-extra-alert-heading button,#task-alarm-signup):is(:active,.interaction-pressed) {
+.motion-preview .task-modal .editor-alerts .work-extra-alert-heading button:is(:active,.interaction-pressed) {
   background: color-mix(in srgb,var(--task-editor-field) 84%,var(--ink-deep));
 }
 .motion-preview .task-modal #task-alarm-options .work-alert-toggle { min-height: 32px; margin-bottom: 4px; font-size: 14px; }
 .motion-preview .task-modal .work-alert-link { gap: 6px; margin-top: 6px; }
-.motion-preview .task-modal .work-alert-link button { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 18px; font-size: 12px; }
+.motion-preview .task-modal .work-alert-link button { min-height: 32px; margin-inline-start: auto; padding: 4px 10px; border: 0; border-radius: 18px; font-size: 12px; }
 .motion-preview .task-modal #task-alarm-options .work-extra-alert { padding: 10px 0 4px; }
 .motion-preview .task-modal #task-alarm-options .work-extra-alert-heading {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -377,9 +622,15 @@
 .motion-preview .task-modal .form-error:empty { display: none; }
 #task-form [aria-invalid="true"] { border-color: #be6551; }
 .motion-preview .task-modal .task-editor-error-stack { position: sticky; bottom: 64px; z-index: 6; background: var(--card); }
-.motion-preview .task-modal form:has(.form-error:not([hidden]):not(:empty)) { scroll-padding-bottom: 160px; }
-:root[data-theme="dark"] .motion-preview .task-modal .editor-work { --task-editor-field: #2e486a; background: #243a56; }
-:root[data-theme="dark"] .motion-preview .task-modal .task-editor-deadline { --task-editor-field: #603e3a; background: #4a302e; }
+.motion-preview .task-modal form:has(.task-editor-error-stack .form-error:not([hidden]):not(:empty)) { scroll-padding-bottom: 160px; }
+:root[data-theme="dark"] .motion-preview .task-modal :is(.editor-work,[data-add-task-timing="work"],.task-timing-panel[data-timing-kind="work"]) {
+  --task-editor-field: #2e486a;
+  --task-timing-surface: #243a56;
+}
+:root[data-theme="dark"] .motion-preview .task-modal :is(.task-editor-deadline,[data-add-task-timing="due"]) {
+  --task-editor-field: #603e3a;
+  --task-timing-surface: #4a302e;
+}
 :root[data-theme="dark"] .motion-preview .task-modal .editor-alerts { --alert-field-tone: var(--accent); }
 @media (max-width: 700px), (pointer: coarse) {
   .motion-preview .task-modal .modal-heading .close-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
@@ -394,11 +645,21 @@
   .motion-preview .task-modal .modal-actions { gap: 4px; padding-inline: 12px; }
   .motion-preview .task-modal .modal-actions button { padding-inline: 12px; }
 }
+@media (max-width: 420px) {
+  .motion-preview .task-modal #task-detail-options > .form-grid { grid-template-columns: minmax(0,1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
   .motion-preview .task-modal .work-all-day input,
   .motion-preview .task-modal .work-all-day input::before,
-  .motion-preview .task-modal :is(.work-time-heading,.work-time-control) { transition: none; }
+  .motion-preview .task-modal :is(.task-add-timing,.work-time-heading,.work-time-control) { transition: none; }
+  .motion-preview .task-modal .task-timing-panel::backdrop { animation: none; }
 }
 @media (max-height: 500px) {
   .motion-preview .task-modal .work-time-wheel { --wheel-padding: var(--wheel-row); }
+  .motion-preview .task-modal .task-timing-panel-surface { scroll-padding: 56px 0 59px; }
+  .motion-preview .task-modal :is(.task-timing-panel-heading,.task-timing-panel-actions) { min-height: 50px; padding-block: 3px; }
+  .motion-preview .task-modal .work-repeat-dialog .task-timing-panel-surface { scroll-padding: 49px 0 7px; }
+  .motion-preview .task-modal .work-repeat-dialog .task-timing-panel-heading { min-height: 45px; padding-block: 0; }
+  .motion-preview .task-modal .work-repeat-presets { padding-block: 3px; }
+  .motion-preview .task-modal .work-repeat-presets .work-repeat-option { min-block-size: 44px; }
 }

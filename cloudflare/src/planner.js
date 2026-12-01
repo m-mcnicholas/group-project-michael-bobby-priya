@@ -5,9 +5,10 @@ import { HttpError, json, nowIso, readJson } from "./http.js";
 import { broadcast } from "./live.js";
 import { loadOrganization, organizationImportStatements } from "./organization.js";
 import { loadPersonal, personalImportPlan } from "./personal.js";
-import { cleanAdditionalWorkAlerts, cleanWorkAlerts } from "./work-alerts.js";
+import { acceptsBeforeWorkAlerts, cleanAdditionalWorkAlerts, cleanWorkAlerts, legacyBeforeWorkAlerts } from "./work-alerts.js";
 import { cleanTaskDetails } from "./task-details.js";
 import { scheduleCapabilities } from "./schema-capabilities.js";
+import { refreshBeforeWorkNotifications } from "./alarms.js";
 import WorkRepeat from "../../landing/work-repeat.js";
 
 const ITEM_TYPES = new Set(["assignment", "test", "task", "event"]);
@@ -151,13 +152,19 @@ function legacyAllDayAlerts(row) {
   return { ...row, work_alerts: JSON.stringify(prefs) };
 }
 
-function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts, workRepeat }, acceptsAllDayAlerts) {
+function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts, workRepeat }, acceptsAllDayAlerts, acceptsOffsets) {
   const params = [row.id, userId, row.class_id, row.type, row.title, row.notes, row.priority, row.due_date, row.due_time,
     row.scheduled_start, row.duration_minutes, row.completed, nowIso(), row.importance, row.urgency,
     bit(Object.hasOwn(body, "importance")), bit(Object.hasOwn(body, "urgency")), row.work_alerts, bit(Object.hasOwn(body, "work_alerts")),
     row.task_details, bit(Object.hasOwn(body, "task_details"))];
   const columns = [], values = [], updates = [];
   let preserveLinkedAlerts = "";
+  const relativePrimary = "(json_extract(items.work_alerts, '$.alarm.mode') = 'before-work' OR json_extract(items.work_alerts, '$.notification.mode') = 'before-work')";
+  const relativeExtra = additionalWorkAlerts ? "instr(items.additional_work_alerts, '\"minutesBefore\"') > 0" : "0";
+  // A legacy client cannot distinguish masked settings from settings the
+  // user intentionally disabled. Preserve the affected preferences while
+  // allowing the rest of the task to be edited.
+  const preserveOffsets = acceptsOffsets ? "" : `WHEN ${relativePrimary} OR ${relativeExtra} THEN items.work_alerts `;
   if (allDayWork) {
     columns.push("work_all_day");
     values.push(`?${params.length + 1}`);
@@ -177,7 +184,8 @@ function itemUpsert(db, row, userId, body, { allDayWork, additionalWorkAlerts, w
   if (additionalWorkAlerts) {
     columns.push("additional_work_alerts");
     values.push(`?${params.length + 1}`);
-    updates.push(`additional_work_alerts = CASE WHEN ?${params.length + 2} OR (?19 AND excluded.work_alerts IS NULL) THEN excluded.additional_work_alerts ELSE items.additional_work_alerts END`);
+    const keepOffsets = acceptsOffsets ? "" : `WHEN ${relativeExtra} THEN items.additional_work_alerts `;
+    updates.push(`additional_work_alerts = CASE ${keepOffsets}WHEN ?${params.length + 2} OR (?19 AND excluded.work_alerts IS NULL) THEN excluded.additional_work_alerts ELSE items.additional_work_alerts END`);
     params.push(row.additional_work_alerts, bit(Object.hasOwn(body, "additional_work_alerts")));
   }
   if (workRepeat) {
@@ -198,7 +206,7 @@ ON CONFLICT (id) DO UPDATE SET
   scheduled_start = excluded.scheduled_start, duration_minutes = excluded.duration_minutes, completed = excluded.completed,
   importance = CASE WHEN ?16 THEN excluded.importance ELSE items.importance END,
   urgency = CASE WHEN ?17 THEN excluded.urgency ELSE items.urgency END,
-  work_alerts = CASE ${preserveLinkedAlerts} WHEN ?19 THEN excluded.work_alerts ELSE items.work_alerts END,
+  work_alerts = CASE ${preserveOffsets}${preserveLinkedAlerts} WHEN ?19 THEN excluded.work_alerts ELSE items.work_alerts END,
   task_details = CASE WHEN ?21 THEN excluded.task_details ELSE items.task_details END${afterComma(updates)},
   completed_at = CASE WHEN excluded.completed = 0 THEN NULL WHEN items.completed = 1 THEN items.completed_at ELSE excluded.completed_at END,
   updated_at = excluded.updated_at
@@ -209,6 +217,7 @@ RETURNING *`).bind(...params);
 function requireScheduleCapabilities(row, { allDayWork, additionalWorkAlerts, workRepeat }) {
   if (!allDayWork && row.work_all_day) throw new HttpError(409, "All-day work needs the updated DuckPlan database.");
   if (!additionalWorkAlerts && row.additional_work_alerts) throw new HttpError(409, "Additional alerts need the updated DuckPlan database.");
+  if (!additionalWorkAlerts && row.work_alerts?.includes('"before-work"')) throw new HttpError(409, "Alerts before work need the updated DuckPlan database.");
   if (!workRepeat && row.work_repeat) throw new HttpError(409, "Repeating work needs the updated DuckPlan database.");
 }
 
@@ -232,7 +241,8 @@ export async function loadPlanner(env, userId, knownCapabilities) {
     knownCapabilities || scheduleCapabilities(env.DB),
   ]);
   return { classes: classes.results, items: items.results, ...organization, ...personal, work_alerts_supported: true,
-    additional_work_alerts_supported: capabilities.additionalWorkAlerts, task_details_supported: true, settings_adoption_supported: true,
+    additional_work_alerts_supported: capabilities.additionalWorkAlerts, before_work_alerts_supported: capabilities.additionalWorkAlerts,
+    task_details_supported: true, settings_adoption_supported: true,
     bulk_completion_supported: true, all_day_work_supported: capabilities.allDayWork, work_repeat_supported: capabilities.workRepeat };
 }
 
@@ -273,13 +283,20 @@ export async function handlePlanner(request, env, ctx, path, user) {
   const notify = (message) => ctx.waitUntil(broadcast(env, user.id, message));
   const query = new URL(request.url).searchParams;
   const acceptsAllDayAlerts = query.get("all_day_alerts") === "1";
-  const itemResponse = row => acceptsAllDayAlerts ? row : legacyAllDayAlerts(row);
+  const acceptsOffsets = acceptsBeforeWorkAlerts(query);
+  const itemResponse = row => {
+    const compatible = acceptsOffsets ? row : legacyBeforeWorkAlerts(row);
+    return acceptsAllDayAlerts ? compatible : legacyAllDayAlerts(compatible);
+  };
   // Legacy listeners use row directly. Current listeners can recover canonical
   // alert settings without reloading a full planner snapshot.
   const notifyItem = row => {
-    const legacyRow = legacyAllDayAlerts(row);
+    const relativeSafe = legacyBeforeWorkAlerts(row);
+    const legacyRow = legacyAllDayAlerts(relativeSafe);
     const message = { table: "items", row: legacyRow };
-    if (legacyRow !== row) message.all_day_work_alerts = row.work_alerts;
+    if (legacyRow !== relativeSafe) message.all_day_work_alerts = relativeSafe.work_alerts;
+    if (relativeSafe.work_alerts !== row.work_alerts) message.before_work_alerts = row.work_alerts;
+    if (relativeSafe.additional_work_alerts !== row.additional_work_alerts) message.before_work_additional_alerts = row.additional_work_alerts;
     notify(message);
   };
 
@@ -288,12 +305,12 @@ export async function handlePlanner(request, env, ctx, path, user) {
     const schemaVersion = 1 + Number(capabilities.additionalWorkAlerts) + 2 * Number(capabilities.allDayWork) + 4 * Number(capabilities.workRepeat);
     const version = async () => {
       const row = await db.prepare("SELECT scope, revision FROM planner_versions WHERE user_id = ?").bind(user.id).first();
-      return row ? `${schemaVersion}:${row.scope}:${row.revision}${acceptsAllDayAlerts ? ":all-day-alerts" : ""}` : null;
+      return row ? `${schemaVersion}:${row.scope}:${row.revision}${acceptsAllDayAlerts ? ":all-day-alerts" : ""}${acceptsOffsets ? ":before-work-alerts" : ""}` : null;
     };
     const before = await version();
     if (before && query.get("since") === before) return json({ unchanged: true, planner_version: before });
     const planner = await loadPlanner(env, user.id, capabilities), after = await version();
-    if (capabilities.allDayWork && !acceptsAllDayAlerts) planner.items = planner.items.map(legacyAllDayAlerts);
+    if (!acceptsAllDayAlerts || !acceptsOffsets) planner.items = planner.items.map(itemResponse);
     // A concurrent write can interleave the existing collection queries. Never
     // label that response as cacheable under a version it did not fully capture.
     return json({ ...planner, planner_version: before === after ? after : null });
@@ -359,9 +376,14 @@ export async function handlePlanner(request, env, ctx, path, user) {
       const row = cleanItem(body, id);
       const capabilities = await scheduleCapabilities(db);
       requireScheduleCapabilities(row, capabilities);
-      const written = await runDb(() => itemUpsert(db, row, user.id, body, capabilities, acceptsAllDayAlerts).first());
+      const written = await runDb(() => itemUpsert(db, row, user.id, body, capabilities, acceptsAllDayAlerts, acceptsOffsets).first());
       if (!written) throw new HttpError(404, "That task isn't in your planner.");
       const saved = await loadItem(db, id, user.id);
+      if (capabilities.additionalWorkAlerts) {
+        ctx.waitUntil(refreshBeforeWorkNotifications(db, saved, user.id).catch(error => {
+          console.error("Could not refresh before-work notifications", error?.name || "Error");
+        }));
+      }
       notifyItem(saved);
       return json({ item: itemResponse(saved) });
     }

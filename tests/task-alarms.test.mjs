@@ -12,7 +12,7 @@ async function setup(overrides) {
   env.VAPID_PRIVATE_JWK=JSON.stringify(await crypto.subtle.exportKey('jwk',keys.privateKey));
   env.VAPID_PUBLIC_KEY=Buffer.from(await crypto.subtle.exportKey('raw',keys.publicKey)).toString('base64url');
   env.VAPID_SUBJECT='mailto:admin@duckplan.test';
-  const call=async(user,path,method='GET',body)=>handleAlarms(new Request('https://duckplan.test'+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}),env,path,{id:user});
+  const call=async(user,path,method='GET',body)=>handleAlarms(new Request('https://duckplan.test'+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}),env,path.split('?')[0],{id:user});
   return {env,call};
 }
 test('alarms enforce ownership, future time, valid zone and replacement receipts',async()=>{
@@ -168,4 +168,54 @@ test("all-day work suppresses a stale linked primary notification while keeping 
   prefs.alarm.at = new Date(scheduledMinute).toISOString().slice(0,16);
   env.DB.raw.prepare("UPDATE items SET work_alerts=? WHERE id='task-a'").run(JSON.stringify(prefs));
   assert.equal((await dispatchAlarms(env, { now, fetchImpl: send })).accepted, 1);
+});
+
+test("offset jobs follow canonical timed work and stale jobs cannot dispatch or appear in the inbox", async () => {
+  const { env, call } = await setup();
+  const current = Math.floor(Date.now() / 60000) * 60000;
+  const asWall = timestamp => new Date(timestamp).toISOString().slice(0, 16);
+  const primary = "/api/alarms/task-a", additional = `${primary}/additional`, capability = "?before_work_alerts=1";
+  const workTime = current + 60 * 60000;
+  const primaryTime = workTime - 15 * 60000, additionalTime = workTime - 30 * 60000;
+  const prefs = { version: 1, timeZone: "UTC",
+    alarm: { enabled: false, mode: "work", at: null, sound: "system", snoozeMinutes: 5 },
+    notification: { enabled: true, mode: "before-work", at: null, minutesBefore: 15 } };
+  env.DB.raw.prepare("UPDATE items SET scheduled_start=?, work_alerts=?, additional_work_alerts=? WHERE id='task-a'").run(
+    asWall(workTime), JSON.stringify(prefs), JSON.stringify({ alarm: [], notification: [{ id: "offset", at: null, minutesBefore: 30 }] }),
+  );
+  const revision = () => env.DB.raw.prepare("SELECT sync_revision FROM items WHERE id='task-a'").get().sync_revision;
+  const put = fireAt => call("a", primary + capability, "PUT", { fireAt, timeZone: "UTC" });
+  const sync = () => call("a", additional + capability, "PUT", { expectedRevision: revision() });
+  const readJobs = async () => (await (await call("a", "/api/alarms" + capability)).json());
+  const initialPrimary = (await (await put(primaryTime)).json()).alarm;
+  const initialExtra = (await (await sync()).json()).alarms[0];
+  assert.equal(initialExtra.fire_at, additionalTime);
+  assert.equal(initialPrimary.fire_at, primaryTime);
+  assert.deepEqual(await (await call("a", "/api/alarms")).json(), { alarms: [], additional_alarms: [] });
+  await call("a", primary, "DELETE");
+  await call("a", additional, "PUT", { expectedRevision: revision() });
+  assert.equal((await readJobs()).alarms[0].id, initialPrimary.id);
+  assert.equal((await readJobs()).additional_alarms[0].id, initialExtra.id);
+  await assert.rejects(call("a", primary, "PUT", { fireAt: primaryTime, timeZone: "UTC" }), /Update DuckPlan/);
+
+  const endpoint = "https://fcm.googleapis.com/fcm/send/before-work-fixture";
+  await call("a", "/api/push/devices", "POST", { endpoint });
+  env.DB.raw.prepare("UPDATE items SET scheduled_start=? WHERE id='task-a'").run(asWall(workTime + 60 * 60000));
+  const send = async () => new Response(null, { status: 201 });
+  assert.equal((await dispatchAlarms(env, { now: additionalTime, fetchImpl: send })).accepted, 0);
+  assert.equal((await dispatchAlarms(env, { now: primaryTime, fetchImpl: send })).accepted, 0);
+  await assert.rejects(put(primaryTime), /task changed/);
+  const movedPrimary = (await (await put(primaryTime + 60 * 60000)).json()).alarm;
+  const movedExtra = (await (await sync()).json()).alarms[0];
+  assert.notEqual(movedPrimary.id, initialPrimary.id);
+  assert.equal(movedExtra.fire_at, additionalTime + 60 * 60000);
+  assert.equal((await dispatchAlarms(env, { now: movedExtra.fire_at, fetchImpl: send })).accepted, 1);
+
+  // Move the stored job into the real-clock inbox's window while its task
+  // still expects a different time, independently from cron's injected clock.
+  env.DB.raw.prepare("UPDATE task_alarms SET fire_at=? WHERE id=?").run(current, movedExtra.id);
+  assert.deepEqual((await (await call("a", "/api/push/inbox", "POST", { endpoint })).json()).alarms, []);
+  prefs.notification = { enabled: true, mode: "manual", at: asWall(movedPrimary.fire_at) };
+  env.DB.raw.prepare("UPDATE items SET work_alerts=? WHERE id='task-a'").run(JSON.stringify(prefs));
+  assert.equal((await dispatchAlarms(env, { now: movedPrimary.fire_at, fetchImpl: send })).accepted, 0);
 });

@@ -305,12 +305,13 @@
     const previous=running.has(element) ? {transform:getComputedStyle(element).transform,opacity:getComputedStyle(element).opacity} : null;
     cancel(element);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !element.animate) { done(); return; }
-    const end=transform(element.getBoundingClientRect(),anchorRect(anchor));
+    const anchored=element.dataset?.popupLayout==='anchored';
+    const end=anchored?'scale(.985, .96)':transform(element.getBoundingClientRect(),anchorRect(anchor));
     const full={transform:'translate(0px, 0px) scale(1, 1)',opacity:1};
     const small={transform:end,opacity:0};
     if(element.dataset)element.dataset.popupMotion=opening?'opening':'closing';
     const animation=element.animate([previous || (opening?small:full),opening?full:small],{
-      duration:opening?(window.DuckMotion?.duration.popupOpen || 240):(window.DuckMotion?.duration.popupClose || 220),easing:ease,fill:'both',composite:'replace'
+      duration:anchored?(opening?180:150):opening?(window.DuckMotion?.duration.popupOpen || 240):(window.DuckMotion?.duration.popupClose || 220),easing:ease,fill:'both',composite:'replace'
     });
     const entry={animation,finish:null};
     entry.finish=()=>{if(running.get(element)!==entry)return;running.delete(element);try{done();}finally{animation.cancel();delete element.dataset?.popupMotion;}};

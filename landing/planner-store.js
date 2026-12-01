@@ -124,6 +124,11 @@
     date.setUTCHours(0, 0, 0, 0); date.setUTCFullYear(year, month - 1, day);
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   }
+  function hasBeforeWorkAlerts(value) {
+    return value?.alarm?.mode === "before-work" || value?.notification?.mode === "before-work" ||
+      [value?.extras?.alarm, value?.extras?.notification].some(entries => entries?.some(entry => Number.isInteger(entry.minutesBefore)));
+  }
+
   function normalizeWorkAlerts(value) {
     const invalid = () => { throw new Error("Choose valid work alarm and notification settings."); };
     if (value === null) return null;
@@ -131,8 +136,8 @@
       if (value.length > 2048) invalid();
       try { value = JSON.parse(value); } catch { invalid(); }
     }
-    const keys = (item, allowed) => {
-      if (!item || typeof item !== "object" || Array.isArray(item) || Object.keys(item).some(key => !allowed.includes(key)) || allowed.some(key => !Object.hasOwn(item, key))) invalid();
+    const keys = (item, required, optional = []) => {
+      if (!item || typeof item !== "object" || Array.isArray(item) || Object.keys(item).some(key => !required.includes(key) && !optional.includes(key)) || required.some(key => !Object.hasOwn(item, key))) invalid();
     };
     const time = at => {
       if (at === null) return null;
@@ -144,19 +149,16 @@
     keys(primary, ["version", "timeZone", "alarm", "notification"]);
     if (value.version !== 1 || typeof value.timeZone !== "string" || value.timeZone.length > 100) invalid();
     try { new Intl.DateTimeFormat("en", { timeZone: value.timeZone }).format(0); } catch { invalid(); }
-    keys(value.alarm, ["enabled", "mode", "at", "sound", "snoozeMinutes"]);
-    keys(value.notification, ["enabled", "mode", "at"]);
+    keys(value.alarm, ["enabled", "mode", "at", "sound", "snoozeMinutes"], ["minutesBefore"]);
+    keys(value.notification, ["enabled", "mode", "at"], ["minutesBefore"]);
     const { alarm, notification } = value;
-    if (typeof alarm.enabled !== "boolean" || !["work", "manual"].includes(alarm.mode) || !["system", "gentle", "bright"].includes(alarm.sound) || ![0, 5, 10, 15].includes(alarm.snoozeMinutes)) invalid();
-    if (typeof notification.enabled !== "boolean" || !["alarm", "manual"].includes(notification.mode)) invalid();
+    if (typeof alarm.enabled !== "boolean" || !["work", "manual", "before-work"].includes(alarm.mode) || !["system", "gentle", "bright"].includes(alarm.sound) || ![0, 5, 10, 15].includes(alarm.snoozeMinutes)) invalid();
+    if (typeof notification.enabled !== "boolean" || !["alarm", "manual", "before-work"].includes(notification.mode)) invalid();
     const alarmAt = time(alarm.at), notificationAt = time(notification.at);
     if ((alarm.mode === "work" && alarmAt !== null) || (alarm.mode === "manual" && alarm.enabled && alarmAt === null)) invalid();
     if ((notification.mode === "alarm" && notificationAt !== null) || (notification.mode === "manual" && notification.enabled && notificationAt === null)) invalid();
-    const normalizedExtras = extras == null ? null : alerts().normalizeExtras(extras);
-    return { version: 1, timeZone: value.timeZone,
-      alarm: { enabled: alarm.enabled, mode: alarm.mode, at: alarmAt, sound: alarm.sound, snoozeMinutes: alarm.snoozeMinutes },
-      notification: { enabled: notification.enabled, mode: notification.mode, at: notificationAt },
-      ...(normalizedExtras && (normalizedExtras.alarm.length || normalizedExtras.notification.length) ? { extras: normalizedExtras } : {}) };
+    if (extras == null) value = primary;
+    return alerts().normalize(value);
   }
   function normalizeTaskDetails(value) {
     const invalid = () => { throw new Error("Choose valid logged time and deadline reminder settings."); };
@@ -432,17 +434,18 @@
 
   function createCloudBackend({ api, user, liveUrl, WebSocketImpl }) {
     let plannerVersion = null;
-    const allDayAlerts = "all_day_alerts=1";
+    const alertCapabilities = "all_day_alerts=1&before_work_alerts=1";
     return {
       mode: "cloud",
       user,
       async load() {
-        const data = await api("GET", `/planner?${allDayAlerts}${plannerVersion ? `&since=${encodeURIComponent(plannerVersion)}` : ""}`);
+        const data = await api("GET", `/planner?${alertCapabilities}${plannerVersion ? `&since=${encodeURIComponent(plannerVersion)}` : ""}`);
         if (plannerVersion && data.unchanged === true && data.planner_version === plannerVersion) return { unchanged: true };
         const { classes, items, templates, resources, organization, goals, habits, habit_checkins, notes, work_alerts_supported, task_details_supported, settings_adoption_supported, bulk_completion_supported } = data;
         return { classes: classes.map(rowToClass), tasks: items.map(rowToTask), templates: (templates || []).map(rowToTemplate), resources: (resources || []).map(rowToResource), organization: organizationPreferences(organization || {}), organizationAvailable: Array.isArray(templates) && Array.isArray(resources) && Boolean(organization),
           goals: (goals || []).map(rowToGoal), habits: (habits || []).map(rowToHabit), habitCheckins: (habit_checkins || []).map(rowToHabitCheckin), notes: (notes || []).map(rowToNote), personalAvailable: [goals, habits, habit_checkins, notes].every(Array.isArray), workAlertsAvailable: work_alerts_supported === true, additionalWorkAlertsAvailable: data.additional_work_alerts_supported === true, taskDetailsAvailable: task_details_supported === true, settingsAdoptionAvailable: settings_adoption_supported === true, bulkCompletionAvailable: bulk_completion_supported === true, allDayWorkAvailable: data.all_day_work_supported === true,
-          workRepeatAvailable: data.work_repeat_supported === true, plannerVersion: typeof data.planner_version === "string" ? data.planner_version : null };
+          workRepeatAvailable: data.work_repeat_supported === true, beforeWorkAlertsAvailable: data.before_work_alerts_supported === true,
+          plannerVersion: typeof data.planner_version === "string" ? data.planner_version : null };
       },
       acceptSnapshot: snapshot => { plannerVersion = snapshot.plannerVersion || null; },
       saveTask: (task, state) => {
@@ -452,10 +455,10 @@
         if (state.taskDetailsAvailable !== true) delete row.task_details;
         if (state.allDayWorkAvailable !== true) delete row.work_all_day;
         if (state.workRepeatAvailable !== true) delete row.work_repeat;
-        return api("PUT", `/items/${encodeURIComponent(task.id)}?${allDayAlerts}`, row);
+        return api("PUT", `/items/${encodeURIComponent(task.id)}?${alertCapabilities}`, row);
       },
-      adoptSettings: (id, body) => api("POST", `/items/${encodeURIComponent(id)}/adopt-settings?${allDayAlerts}`, body),
-      setCompleted: (id, completed) => api("PATCH", `/items/${encodeURIComponent(id)}?${allDayAlerts}`, { completed }),
+      adoptSettings: (id, body) => api("POST", `/items/${encodeURIComponent(id)}/adopt-settings?${alertCapabilities}`, body),
+      setCompleted: (id, completed) => api("PATCH", `/items/${encodeURIComponent(id)}?${alertCapabilities}`, { completed }),
       completeOverdue: (items, before) => api("POST", "/items/complete-overdue", { items, before }),
       // Soft delete on the server, so the deletion reaches every device.
       deleteTask: (id) => api("DELETE", `/items/${encodeURIComponent(id)}`),
@@ -475,21 +478,24 @@
       watch({ onRow, onReload, onCompletions }) {
         return openLiveSocket({
           url: liveUrl, WebSocketImpl,
-          onMessage: ({ reload, item_completions, table, row, all_day_work_alerts }) => {
+          onMessage: ({ reload, item_completions, table, row, all_day_work_alerts, before_work_alerts, before_work_additional_alerts }) => {
             if (reload) {
               return Array.isArray(item_completions) && onCompletions ? onCompletions(item_completions) : onReload();
             }
             if (table && row) {
-              const currentRow = table === "items" && typeof all_day_work_alerts === "string"
-                ? { ...row, work_alerts: all_day_work_alerts }
-                : row;
+              const currentRow = table === "items" ? {
+                ...row,
+                ...(typeof all_day_work_alerts === "string" ? { work_alerts: all_day_work_alerts } : {}),
+                ...(typeof before_work_alerts === "string" ? { work_alerts: before_work_alerts } : {}),
+                ...(typeof before_work_additional_alerts === "string" ? { additional_work_alerts: before_work_additional_alerts } : {}),
+              } : row;
               return onRow(table, currentRow);
             }
           },
           onReconnect: onReload,
         });
       },
-      importRows: (plan) => api("POST", "/import", plan),
+      importRows: (plan) => api("POST", `/import?${alertCapabilities}`, plan),
     };
   }
 
@@ -1058,6 +1064,7 @@
       get supportsPersonal() { return state.personalAvailable !== false; },
       get supportsWorkAlerts() { return backend.mode === "local" || state.workAlertsAvailable === true; },
       get supportsAdditionalWorkAlerts() { return backend.mode === "local" || state.additionalWorkAlertsAvailable === true; },
+      get supportsBeforeWorkAlerts() { return backend.mode === "local" || state.beforeWorkAlertsAvailable === true; },
       get supportsAllDayWork() { return backend.mode === "local" || state.allDayWorkAvailable === true; },
       get supportsWorkRepeat() { return backend.mode === "local" || state.workRepeatAvailable === true; },
       get supportsTaskDetails() { return backend.mode === "local" || state.taskDetailsAvailable === true; },
@@ -1202,6 +1209,7 @@
         }
         if (next.workAlerts !== undefined) next.workAlerts = normalizeWorkAlerts(next.workAlerts);
         if (next.workAlerts?.extras && !this.supportsAdditionalWorkAlerts) throw new Error("This server needs an update before it can save multiple alerts per task.");
+        if (!this.supportsBeforeWorkAlerts && hasBeforeWorkAlerts(next.workAlerts)) throw new Error("This server needs an update before it can save before-work alerts.");
         const details = taskDetailsForTask(next);
         if (details !== undefined) {
           next.taskDetails = details;
@@ -1372,6 +1380,7 @@
         const organizationTasks = localState.tasks.some((task) => task.importance || (task.urgency && task.urgency !== "auto"));
         if (!this.supportsWorkAlerts && localState.tasks.some(task => task.workAlerts != null)) throw new Error("This server can't import your work alarm and notification settings yet. They will stay safely in this browser.");
         if (!this.supportsAdditionalWorkAlerts && localState.tasks.some(task => task.workAlerts?.extras)) throw new Error("This server can't import multiple alerts per task yet. They will stay safely in this browser.");
+        if (!this.supportsBeforeWorkAlerts && localState.tasks.some(task => hasBeforeWorkAlerts(task.workAlerts))) throw new Error("This server can't import before-work alerts yet. They will stay safely in this browser.");
         if (!this.supportsAllDayWork && localState.tasks.some(task => task.workAllDay)) throw new Error("All-day work requires a planner server update before importing.");
         if (!this.supportsWorkRepeat && localState.tasks.some(task => task.workRepeat)) throw new Error("Repeating work requires a planner server update before importing.");
         if (!this.supportsTaskDetails && localState.tasks.some(task => taskDetailsForTask(task) != null)) throw new Error("This server can't import your logged time and deadline reminder settings yet. They will stay safely in this browser.");

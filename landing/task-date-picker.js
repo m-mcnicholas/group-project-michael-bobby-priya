@@ -122,28 +122,24 @@
     panel.replaceChildren(picker.element, entry, error, actions);
     panel.setAttribute("aria-label", `Choose ${trigger.getAttribute("aria-label").toLowerCase()}`);
     current = field;
-    motion.setExpanded(panel, true, { trigger });
+    const day = picker.element.querySelector(".task-date-day[tabindex='0']");
+    motion.setExpanded(panel, true, { trigger, reveal: day || true });
     picker.focus();
-    Promise.allSettled(panel.getAnimations().map(animation => animation.finished)).then(() => {
-      if (current === field && panel.contains(document.activeElement)) {
-        reveal(document.activeElement);
-      }
-    });
   }
 
-  for (const [name, label, placement] of [
-    ["scheduledDate", "Start date", ".work-endpoint-fields"],
-    ["scheduledEndDate", "End date", ".work-endpoint-fields"],
-    ["dueDate", "Due date", ".editor-deadline-fields"],
-    ["workRepeatUntil", "Last date", null],
+  for (const [name, label] of [
+    ["scheduledDate", "Start date"],
+    ["scheduledEndDate", "End date"],
+    ["dueDate", "Due date"],
+    ["workRepeatUntil", "Last date"],
   ]) {
     const input = form.elements[name];
     const fallback = input.closest("label");
     const control = node("div", "task-date-control");
-    const isWork = name === "scheduledDate" || name === "scheduledEndDate";
-    control.classList.toggle("is-work-date", isWork);
+    const row = fallback.closest(".timing-field-row");
+    if (row) control.classList.add("is-timing-date");
     const trigger = action("", "task-date-trigger");
-    const value = node("span", isWork ? "work-field-value" : "task-date-value");
+    const value = node("span", row ? "timing-field-value" : "task-date-value");
     value.id = `task-date-value-${name}`;
     trigger.append(value);
     trigger.dataset.dateField = name;
@@ -157,15 +153,14 @@
     trigger.setAttribute("aria-controls", panel.id);
     fallback.after(control);
     fallback.hidden = true;
-    if (!isWork) control.append(node("span", "task-date-caption", label));
+    if (!row) control.append(node("span", "task-date-caption", label));
     control.append(trigger);
-    if (placement) control.closest(placement).after(panel);
-    else control.after(panel);
+    (row || control).after(panel);
     const field = { input, trigger, value, panel, label };
     fields.set(name, field);
     trigger.addEventListener("click", () => open(field));
     const details = input.closest("details");
-    details.addEventListener("toggle", () => {
+    details?.addEventListener("toggle", () => {
       if (!details.open && current === field) close();
     });
   }

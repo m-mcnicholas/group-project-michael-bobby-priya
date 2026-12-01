@@ -72,6 +72,149 @@ test("known UID aliases track changed source fields and old/reordered aliases do
   assert.equal(a.rows().length, 1);
 });
 
+test("new UIDs with revised descriptions re-use an unambiguous assignment and its work schedule", async () => {
+  const a = setup();
+  await a.sync([item("first")]);
+  const original = a.rows()[0];
+  a.env.DB.raw.prepare("UPDATE items SET scheduled_start='2026-11-26T10:00', duration_minutes=90 WHERE id=?").run(original.id);
+  for (const [uid, notes] of [["second", "Bring two pencils."], ["third", "Bring a pencil and a calculator."]]) {
+    const result = await a.sync([item(uid, { notes })]);
+    assert.equal(result.added, 0);
+    assert.equal(result.removed, 0);
+    assert.equal(a.rows()[0].notes, notes);
+  }
+  assert.equal(a.rows().length, 1);
+  assert.equal(a.rows()[0].id, original.id);
+  assert.equal(a.rows()[0].scheduled_start, "2026-11-26T10:00");
+  assert.equal(a.rows()[0].duration_minutes, 90);
+});
+
+test("upgrading pre-revision keys still matches the existing same-deadline task", async () => {
+  const a = setup();
+  await a.sync([item("from-old-worker")]);
+  const id = a.rows()[0].id;
+  a.env.DB.raw.exec("DELETE FROM axis_assignment_keys WHERE identity_key LIKE 'revision:%'");
+  assert.equal((await a.sync([item("new-worker", { notes: "New source description" })])).added, 0);
+  assert.deepEqual(a.rows().map(row => row.id), [id]);
+});
+
+test("description matching preserves simultaneous assignments and known historical multiplicity", async () => {
+  const a = setup();
+  await a.sync([item("first")]);
+  const original = a.rows()[0].id;
+  const distinct = item("new-assignment", { notes: "A different set of questions" });
+  assert.equal((await a.sync([distinct, item("first-rotated")])).added, 1);
+  assert.equal(a.rows().find(row => row.id === original).notes, "Bring a pencil");
+  await a.sync([item("only-one-seen-now", { notes: "Another set of questions" })]);
+  assert.equal(a.rows().length, 3, "a single new event cannot pick between multiple historical assignments");
+  assert.equal((await a.sync([item("next-day", { date: "20261127" })])).added, 1);
+});
+
+test("source matching survives saved edits and never resurrects completed or deleted assignments", async () => {
+  const a = setup();
+  await a.sync([item("first")]);
+  const id = a.rows()[0].id;
+  a.env.DB.raw.prepare("UPDATE items SET completed=1, title='Saved title', due_date='2026-11-28', notes='Saved notes' WHERE id=?").run(id);
+  assert.equal((await a.sync([item("second", { notes: "New description" })])).added, 0);
+  assert.equal(a.rows()[0].notes, "Saved notes");
+  a.env.DB.raw.prepare("UPDATE items SET completed=0, deleted_at='2026-11-25T20:00:00Z' WHERE id=?").run(id);
+  assert.equal((await a.sync([item("third", { notes: "Another new description" })])).added, 0);
+  assert.equal(a.rows().length, 1);
+  assert.ok(a.rows()[0].deleted_at);
+});
+
+test("overlapping syncs that see description variants of one new assignment insert only once", async () => {
+  const a = setup();
+  const results = await Promise.all([a.sync([item("version-a")]), a.sync([item("version-b", { notes: "Updated instructions" })])]);
+  assert.equal(results.reduce((total, result) => total + result.added, 0), 1);
+  assert.equal(a.rows().length, 1);
+  assert.equal(a.rows()[0].axis_missing, 0);
+  assert.equal((await a.sync([item("version-b", { notes: "Now add page two" })])).added, 0);
+});
+
+test("a UID alias committed by a peer blocks a stale insert even if both UID and deadline changed", async () => {
+  const a = setup();
+  await a.sync([item("original")]);
+  const id = a.rows()[0].id;
+  const batch = a.env.DB.batch.bind(a.env.DB);
+  let readers = 0, releaseReaders, releaseWrite;
+  const reads = new Promise(resolve => { releaseReaders = resolve; });
+  const writes = new Promise(resolve => { releaseWrite = resolve; });
+  a.env.DB.batch = async statements => {
+    const planRead = statements.length === 5;
+    const inserts = statements.some(statement => statement.sql.includes("INSERT INTO items"));
+    if (inserts) await writes;
+    const result = await batch(statements);
+    if (planRead) {
+      readers++;
+      if (readers === 2) releaseReaders();
+      await reads;
+    }
+    return result;
+  };
+  const first = a.sync([item("alias")]).finally(releaseWrite);
+  const second = a.sync([item("alias", { date: "20261128", notes: "Deadline changed" })]);
+  const changes = await Promise.all([first, second]);
+  assert.deepEqual(changes.map(({ added, removed }) => [added, removed]), [[0, 0], [0, 0]]);
+  assert.deepEqual(a.rows().map(row => [row.id, row.axis_missing]), [[id, 0]]);
+  assert.equal(a.env.DB.raw.prepare("SELECT SUM(removed) AS n FROM sync_runs").get().n, 0);
+});
+
+test("a genuinely absent assignment is marked missing and counted once", async () => {
+  const a = setup();
+  const first = item("first"), second = item("second", { title: "Math - 1: Another assignment" });
+  await a.sync([first, second]);
+  assert.equal((await a.sync([first])).removed, 1);
+  assert.equal((await a.sync([first])).removed, 0);
+  assert.equal(a.rows().find(row => row.axis_uid === second.uid).axis_missing, 1);
+  assert.equal(a.env.DB.raw.prepare("SELECT SUM(removed) AS n FROM sync_runs").get().n, 1);
+});
+
+test("a previously missing assignment with an edited description and new UID keeps its original ID", async () => {
+  const a = setup();
+  await a.sync([item("original")]);
+  const { id } = a.rows()[0];
+  a.env.DB.raw.prepare("UPDATE items SET scheduled_start='2026-11-26T10:00' WHERE id=?").run(id);
+  assert.equal((await a.sync([])).removed, 1);
+  assert.equal(a.rows()[0].axis_missing, 1);
+  for (const [uid, notes] of [["reappeared", "New instructions"], ["changed-again", "One more revision"]]) {
+    const result = await a.sync([item(uid, { notes })]);
+    assert.equal(result.added, 0);
+    assert.equal(result.removed, 0);
+    assert.deepEqual(a.rows().map(row => [row.id, row.notes, row.axis_missing, row.scheduled_start]),
+      [[id, notes, 0, "2026-11-26T10:00"]]);
+  }
+});
+
+test("a missing unkeyed legacy copy with the same source snapshot does not cause new copies", async () => {
+  const a = setup();
+  await a.sync([item("original")]);
+  const row = a.rows()[0];
+  const copy = crypto.randomUUID();
+  a.env.DB.raw.prepare(`INSERT INTO items (id,user_id,class_id,title,type,notes,due_date,due_time,source,axis_uid,axis_missing)
+    VALUES (?,?,?,?,?,?,?,?,?,?,1)`).run(copy, a.owner, row.class_id, row.title, row.type, row.notes, row.due_date, row.due_time, "axis", "legacy-copy");
+  a.env.DB.raw.prepare("UPDATE items SET scheduled_start='2026-11-26T10:00' WHERE id=?").run(row.id);
+  for (const [uid, notes] of [["new", "New instructions"], ["next", "Revised instructions"]]) {
+    const result = await a.sync([item(uid, { notes })]);
+    assert.equal(result.added, 0);
+    assert.equal(result.removed, 0);
+    assert.equal(a.rows().length, 2);
+    const [current, legacy] = [row.id, copy].map(id => a.rows().find(item => item.id === id));
+    assert.deepEqual([current.notes, current.axis_missing, current.scheduled_start], [notes, 0, "2026-11-26T10:00"]);
+    assert.deepEqual([legacy.notes, legacy.axis_missing], [row.notes, 1]);
+  }
+});
+
+test("a missing unkeyed row with different source notes is not treated as a known copy", async () => {
+  const a = setup();
+  await a.sync([item("original")]);
+  const row = a.rows()[0];
+  a.env.DB.raw.prepare(`INSERT INTO items (id,user_id,class_id,title,type,notes,due_date,due_time,source,axis_uid,axis_missing)
+    VALUES (?,?,?,?,?,?,?,?,?,?,1)`).run(crypto.randomUUID(), a.owner, row.class_id, row.title, row.type, "Different original assignment", row.due_date, row.due_time, "axis", "ambiguous");
+  assert.equal((await a.sync([item("new", { notes: "Unmatched instructions" })])).added, 1);
+  assert.equal(a.rows().length, 3);
+});
+
 test("legacy copies are not deleted; changing UIDs stop adding more copies and other owners stay independent", async () => {
   const a = setup();
   await a.sync([item("legacy")]);

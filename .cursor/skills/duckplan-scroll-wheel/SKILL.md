@@ -1,13 +1,20 @@
 ---
 name: duckplan-scroll-wheel
-description: Reuses DuckPlan's inline Work time wheel when creating or changing task-editor time wheels.
+description: Reuses DuckPlan's Work time layout and inline wheel when implementing date and time settings in task and schedule editors.
 ---
 
-# DuckPlan inline scroll wheel
+# DuckPlan date and time pickers
+
+## Pair date and time in one row
+
+- Use Work time as the reference for paired date and time settings. Put Date on the left and Time on the far right of one continuous tinted row. Align one set of column headings with the values. For ranges, stack the start row above the end row with a subtle horizontal divider. For a single deadline, use one row.
+- Reuse `.timing-date-time`, `.timing-column-headings`, and `.timing-field-row` in [task-editor.css](../../../landing/task-editor.css). Use the section's field tint all the way through the middle and give each value a compact button with a 44 CSS pixel minimum hit area. Keep the dotted resting affordance, local rounded hover and press tints, and visible focus. Keep Work blue and Due rose.
+- Use [task-date-picker.js](../../../landing/task-date-picker.js) for the date calendar and the shared wheel for time. Give each field a separate accessible name and place both pickers below their shared row. Keep the full visible value and any icon in one hit area. Check that the row stays intact when a picker expands and as the editor scrolls.
 
 ## Choose the right control
 
-- Start from the approved Work time implementation for scrolling time selection. Repeat, Frequency, and Ends use the inline choice drawers in [work-repeat-editor.js](../../../landing/work-repeat-editor.js). Use number entry for intervals and counts, the animated calendar picker for task dates, and individual toggles for weekday selection.
+- Use the shared Work time wheel for work, due, alarm, and notification times, including additional alerts. Alert panels pair it with an inline date calendar and apply the date and time together. An unset Due time reads **End of day**, and clearing the time preserves the deadline date. Repeat uses a separate pop-out and Custom repeat view with inline choice lists for Frequency and Ends. Use number entry for intervals and counts and individual toggles for weekday selection. [Repeat editor](../../../landing/work-repeat-editor.js)
+- Keep the calendar icon on exact alert date and time fields. Before-work timing uses a separate preset and custom offset list. Save the offset so the alert follows changes to the work start.
 - Reuse the shared rail and column logic in [scroll-wheel.js](../../../landing/scroll-wheel.js), the launcher and disclosure pattern in [work-time-wheel.js](../../../landing/work-time-wheel.js), and the `.work-wheel-*` styles in [task-editor.css](../../../landing/task-editor.css). Keep picker-specific value mapping in the owning editor.
 
 ## Interaction and state

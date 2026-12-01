@@ -6,6 +6,36 @@ const Model = require("../landing/planner-model.js");
 const Relationships = require("../landing/calendar-relationships.js");
 const Presentation = require("../landing/calendar-date-presentation.js");
 
+const rectangle = (left, top, right, bottom) => ({ left, top, right, bottom });
+const sides = route => [route.start.side, route.end.side];
+
+test("connectors select the facing sides in all four directions", () => {
+  const work = rectangle(120, 120, 200, 170);
+  for (const [due, expected] of [
+    [rectangle(285, 120, 365, 170), ["right", "left"]],
+    [rectangle(5, 120, 85, 170), ["left", "right"]],
+    [rectangle(120, 230, 200, 280), ["bottom", "top"]],
+    [rectangle(120, 15, 200, 65), ["top", "bottom"]],
+  ]) assert.deepEqual(sides(Relationships.connectorRoute(work, due)), expected);
+});
+
+test("a tall work block can connect from its bottom to a nearby deadline's left side", () => {
+  const work = rectangle(68, 77, 331, 510), due = rectangle(381, 498, 606, 586);
+  const route = Relationships.connectorRoute(work, due, { width: 714, height: 734 });
+  assert.deepEqual(sides(route), ["bottom", "left"]);
+  assert.equal(route.start.y, work.bottom);
+  assert.equal(route.end.x, due.left);
+  assert.ok(route.controlA.y > route.start.y && route.controlB.x < route.end.x);
+});
+
+test("a partially scrolled card attaches only to an edge that is still visible", () => {
+  const work = rectangle(120, 120, 200, 170);
+  const due = { ...rectangle(120, 230, 200, 260), visibleSides: { top: false, right: true, bottom: false, left: false } };
+  const route = Relationships.connectorRoute(work, due);
+  assert.equal(route.end.side, "right");
+  assert.equal(route.end.x, due.right);
+});
+
 test("relationship navigation offers the smallest calendar first, preserving phone Week", () => {
   assert.deepEqual(Relationships.candidates(Model, "2030-05-01", "2030-05-01").map(item => item.view), ["day", "week", "month", "overview"]);
   assert.equal(Relationships.candidates(Model, "2030-05-01", "2030-05-03")[0].view, "week");

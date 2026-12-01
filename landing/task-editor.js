@@ -33,8 +33,10 @@
   form.addEventListener("click", event => {
     if (event.target.closest("[data-clear-due-date]")) {
       clearDueDate();
-      window.DuckExpansionMotion.setExpanded(deadline, false);
-    } else if (event.target.closest("[data-clear-work-time]")) window.DuckExpansionMotion.setExpanded(work, false);
+      if (!window.DuckTaskTimingPanel?.closeSection(deadline)) window.DuckExpansionMotion.setExpanded(deadline, false);
+    } else if (event.target.closest("[data-clear-work-time]")) {
+      if (!window.DuckTaskTimingPanel?.closeSection(work)) window.DuckExpansionMotion.setExpanded(work, false);
+    }
     refresh();
   });
   function clearDueDate() {

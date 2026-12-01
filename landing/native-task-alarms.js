@@ -78,16 +78,16 @@
       await refresh();
     },
     async detach() { const token = ++generation; records.clear(); knownTasks.clear(); await request({ action: 'cancelAll' }, token); },
-    async save(taskID, wallTime, { title, sound = 'system', snoozeMinutes = 5, timeZone: zone, scope: owner = scope } = {}) {
+    async save(taskID, wallTime, { title, sound = 'system', snoozeMinutes = 5, timeZone: zone, scope: owner = scope, fireAt } = {}) {
       const token = generation;
       if (owner !== scope) throw new Error('The alarm account changed. Try again.');
       if (wallTime && !deviceEnabled) throw new Error('Ringing alarms are canceled on this device. Enable them again before scheduling.');
       if (!wallTime) { await request({ action: 'cancel', taskID }, token); if (token === generation) records.delete(taskID); return; }
       const timeZone = zone || window.DuckReminderDomain.browserTimeZone();
-      const resolved = window.DuckReminderDomain.wallTimeToEpoch(wallTime.slice(0, 10), wallTime.slice(11, 16), timeZone);
-      if (!resolved.ok) throw new Error('That time does not exist in your time zone.');
+      const epoch = Number.isFinite(fireAt) ? fireAt : window.DuckReminderDomain.wallTimeToEpoch(wallTime.slice(0, 10), wallTime.slice(11, 16), timeZone).epoch;
+      if (!Number.isFinite(epoch)) throw new Error('That time does not exist in your time zone.');
       const data = await request({ action: 'schedule', taskID, title: title || knownTasks.get(taskID)?.title || 'Task',
-        fireAt: resolved.epoch, sound, snoozeMinutes: Number(snoozeMinutes), scope: owner }, token);
+        fireAt: epoch, sound, snoozeMinutes: Number(snoozeMinutes), scope: owner }, token);
       if (token !== generation) throw stale();
       records.set(taskID, data.alarm);
       await refresh();

@@ -66,6 +66,60 @@ test("signed-in all-day work survives reload and legacy edits without inventing 
   assert.equal((await put({ ...draft, scheduled_start: "2028-02-29T10:00" })).data.item.work_all_day, 0);
 });
 
+test("a legacy work move preserves before-work settings and refreshes existing jobs", async () => {
+  const app = setup(), { cookie } = await app.signIn("before-work-alerts@example.test");
+  const id = uuid(7967), path = `/api/items/${id}`, query = "?all_day_alerts=1&before_work_alerts=1";
+  const prefs = { version: 1, timeZone: "UTC",
+    alarm: { enabled: true, mode: "before-work", at: null, minutesBefore: 15, sound: "gentle", snoozeMinutes: 5 },
+    notification: { enabled: true, mode: "alarm", at: null } };
+  const extra = { alarm: [], notification: [{ id: "lead", at: null, minutesBefore: 30 }] };
+  const put = (url, body) => app.call(url, { method: "PUT", cookie, body });
+  const start = Math.floor(Date.now() / 60000) * 60000 + 180 * 60000;
+  const startLabel = instant => new Date(instant).toISOString().slice(0, 16);
+  const saved = await put(path + query, {
+    title: "Before-work task", scheduled_start: startLabel(start),
+    work_alerts: prefs, additional_work_alerts: extra,
+  });
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  assert.deepEqual(JSON.parse(saved.data.item.work_alerts), prefs);
+  assert.deepEqual(JSON.parse(saved.data.item.additional_work_alerts), extra);
+  const live = app.broadcasts.at(-1).message;
+  assert.deepEqual(JSON.parse(live.before_work_alerts), prefs);
+  assert.deepEqual(JSON.parse(live.before_work_additional_alerts), extra);
+  const legacy = (await app.call("/api/planner?all_day_alerts=1", { cookie })).data;
+  assert.equal(legacy.before_work_alerts_supported, true);
+  const visible = JSON.parse(legacy.items[0].work_alerts);
+  assert.deepEqual(visible.alarm, { enabled: false, mode: "work", at: null, sound: "gentle", snoozeMinutes: 5 });
+  assert.deepEqual(visible.notification, { enabled: false, mode: "alarm", at: null });
+  assert.deepEqual(live.row, legacy.items[0]);
+  assert.equal(legacy.items[0].additional_work_alerts, null);
+
+  const alarms = `/api/alarms/${id}`;
+  const getJobs = async () => (await app.call("/api/alarms" + query, { cookie })).data;
+  assert.deepEqual(await getJobs(), { alarms: [], additional_alarms: [] }, "Saving preferences alone must not create jobs");
+  const first = await put(alarms + query, { fireAt: start - 15 * 60000, timeZone: "UTC" });
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  const added = await put(alarms + "/additional" + query, { expectedRevision: saved.data.item.sync_revision });
+  assert.equal(added.status, 200, JSON.stringify(added.data));
+  const moved = start + 60 * 60000;
+  const renamed = await put(path, { ...legacy.items[0], title: "Renamed on an earlier client", scheduled_start: startLabel(moved) });
+  assert.equal(renamed.status, 200, JSON.stringify(renamed.data));
+  const { items: [roundtrip] } = (await app.call("/api/planner" + query, { cookie })).data;
+  assert.equal(roundtrip.title, renamed.data.item.title);
+  assert.equal(roundtrip.scheduled_start, startLabel(moved));
+  assert.deepEqual(JSON.parse(roundtrip.work_alerts), prefs);
+  assert.deepEqual(JSON.parse(roundtrip.additional_work_alerts), extra);
+  const jobs = await getJobs();
+  assert.equal(jobs.alarms[0].fire_at, moved - 15 * 60000);
+  assert.equal(jobs.additional_alarms[0].fire_at, moved - 30 * 60000);
+  assert.notEqual(jobs.alarms[0].id, first.data.alarm.id);
+  const sameOccurrence = await put(alarms + query, { fireAt: moved - 15 * 60000, timeZone: "UTC" });
+  assert.equal(sameOccurrence.data.alarm.id, jobs.alarms[0].id);
+  assert.equal((await put(path + query, {
+    ...roundtrip, work_alerts: { ...prefs, alarm: { ...prefs.alarm, minutesBefore: 40321 } },
+  })).status, 400);
+});
+
 test("legacy clients cannot mistake all-day anchors for alert times", async () => {
   const app = setup(), { cookie } = await app.signIn("all-day-alerts@example.test");
   const id = uuid(7962), path = `/api/items/${id}`, current = "all_day_alerts=1";
@@ -337,7 +391,7 @@ test("user A can't read or change user B's rows (replaces the Postgres RLS test)
   const bView = await app.call("/api/planner", { cookie: b.cookie });
   assert.match(bView.data.planner_version, /^8:[a-f0-9]{32}:\d+$/);
   const { planner_version, ...bPlanner } = bView.data;
-  assert.deepEqual(bPlanner, { classes: [], items: [], templates: [], resources: [], organization: { urgency_days: 2 }, goals: [], habits: [], habit_checkins: [], notes: [], work_alerts_supported: true, task_details_supported: true, settings_adoption_supported: true, bulk_completion_supported: true, all_day_work_supported: true, additional_work_alerts_supported: true, work_repeat_supported: true });
+  assert.deepEqual(bPlanner, { classes: [], items: [], templates: [], resources: [], organization: { urgency_days: 2 }, goals: [], habits: [], habit_checkins: [], notes: [], work_alerts_supported: true, task_details_supported: true, settings_adoption_supported: true, bulk_completion_supported: true, all_day_work_supported: true, additional_work_alerts_supported: true, before_work_alerts_supported: true, work_repeat_supported: true });
   assert.equal((await app.call(`/api/items/${uuid(20)}`, { method: "PUT", cookie: b.cookie, body: { title: "hijack" } })).status, 404);
   assert.equal((await app.call(`/api/items/${uuid(20)}`, { method: "PATCH", cookie: b.cookie, body: { completed: true } })).status, 404);
   assert.equal((await app.call(`/api/items/${uuid(20)}`, { method: "DELETE", cookie: b.cookie })).status, 200);

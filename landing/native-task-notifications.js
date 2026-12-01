@@ -82,7 +82,7 @@
       const operation = queue.then(async () => { await call({ action: "cancelAll" }); if (current(token)) render(); });
       queue = operation.catch(() => {}); return operation;
     },
-    async save(taskID, wallTime, { title, timeZone: zone = window.DuckReminderDomain.browserTimeZone(), scope: owner = scope } = {}) {
+    async save(taskID, wallTime, { title, timeZone: zone = window.DuckReminderDomain.browserTimeZone(), scope: owner = scope, fireAt } = {}) {
       const token = generation;
       if (owner !== scope) throw stale();
       if (wallTime && !deviceEnabled()) throw new Error("Normal notifications are paused on this device.");
@@ -90,9 +90,9 @@
         const task = knownTasks.get(String(taskID));
         if (wallTime && task && (task.completed || task.deleted || task.deleted_at)) throw new Error("This task is no longer active.");
         if (!wallTime) { await call({ action: "cancel", taskID }); if (current(token)) records.delete(taskID); return; }
-        const resolved = window.DuckReminderDomain.wallTimeToEpoch(wallTime.slice(0, 10), wallTime.slice(11, 16), zone);
-        if (!resolved.ok) throw new Error("That notification time does not exist in your time zone.");
-        const result = await call({ action: "schedule", scope: owner, taskID, title: title || task?.title || "Task", fireAt: resolved.epoch, timeZone: zone });
+        const epoch = Number.isFinite(fireAt) ? fireAt : window.DuckReminderDomain.wallTimeToEpoch(wallTime.slice(0, 10), wallTime.slice(11, 16), zone).epoch;
+        if (!Number.isFinite(epoch)) throw new Error("That notification time does not exist in your time zone.");
+        const result = await call({ action: "schedule", scope: owner, taskID, title: title || task?.title || "Task", fireAt: epoch, timeZone: zone });
         if (!current(token)) throw stale();
         records.set(taskID, result.notification);
         await refreshNow(token);

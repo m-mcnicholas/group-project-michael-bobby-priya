@@ -24,9 +24,10 @@ function webSetup({ cloud = true, permission = "default", native = false, storag
     async subscribe() { subscription = { endpoint: "https://push.example.test/device", async unsubscribe() { unsubscribed += 1; subscription = null; return true; } }; return subscription; },
   } };
   function ownerRows() { if (!groups.has(owner)) groups.set(owner, new Map()); return groups.get(owner); }
-  async function fetch(url, options) {
+  async function fetch(requestUrl, options) {
+    const { pathname: url, searchParams } = new URL(requestUrl, "https://duckplan.example.test");
     const method = options.method, body = options.body ? JSON.parse(options.body) : undefined;
-    calls.push({ owner, method, url, body });
+    calls.push({ owner, method, url, body, beforeWork: searchParams.get("before_work_alerts") });
     const captured = ownerRows();
     if (fail && fail.method === method && url.startsWith(fail.url)) { const message = fail.message; fail = null; return { ok: false, async json() { return { error: message }; } }; }
     let data;
@@ -66,7 +67,7 @@ test("ordinary web notifications are independent from an honest unavailable ring
   assert.equal(f.api.canSave(), true); assert.equal(f.api.available, false);
   await f.api.save("task", wallTime, { timeZone: "UTC", scope: "cloud:A" });
   const save = f.calls.find(call => call.method === "PUT");
-  assert.equal(save.url, "/api/alarms/task"); assert.equal(save.body.fireAt, Date.UTC(2026, 11, 15, 9));
+  assert.equal(save.url, "/api/alarms/task"); assert.equal(save.beforeWork, "1"); assert.equal(save.body.fireAt, Date.UTC(2026, 11, 15, 9));
   assert.equal(f.api.get("task").fire_at, save.body.fireAt);
   assert.equal(f.ringing.get("task"), undefined);
   await f.api.save("task", "", { scope: "cloud:A" });

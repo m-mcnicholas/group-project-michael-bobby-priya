@@ -146,7 +146,7 @@
         try {
           await provider.save(task.id, delivery.eligible ? delivery.wallTime : "", {
             title: task.title, timeZone: delivery.timeZone, scope: operation.scope,
-            sound: delivery.sound, snoozeMinutes: delivery.snoozeMinutes,
+            sound: delivery.sound, snoozeMinutes: delivery.snoozeMinutes, fireAt: delivery.fireAt,
           });
           if (current(operation)) applied.set(key, signature);
         } catch (error) {

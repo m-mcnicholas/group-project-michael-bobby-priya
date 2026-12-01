@@ -60,10 +60,13 @@ export async function syncUser(env, userId, icalUrl, { fetchImpl, now = Date.now
     const feed = Ical.parseAxisFeed(await fetchFeed(icalUrl, fetchImpl));
     const [axisClasses, axisItems, classCount, account, identityKeys] = await db.batch([
       db.prepare("SELECT id, axis_key FROM classes WHERE user_id = ? AND axis_key IS NOT NULL").bind(userId),
-      db.prepare("SELECT id, axis_uid, title, type, due_date, due_time, class_id, notes, completed, deleted_at, axis_missing, created_at FROM items WHERE user_id = ? AND axis_uid IS NOT NULL").bind(userId),
+      db.prepare("SELECT id, axis_uid, title, type, due_date, due_time, class_id, notes, completed, deleted_at, axis_missing, created_at FROM items WHERE user_id = ? AND axis_uid IS NOT NULL AND axis_duplicate_of IS NULL").bind(userId),
       db.prepare("SELECT count(*) AS n FROM classes WHERE user_id = ?").bind(userId),
       db.prepare("SELECT time_zone FROM users WHERE id = ?").bind(userId),
-      db.prepare("SELECT identity_key, item_id FROM axis_assignment_keys WHERE user_id = ?").bind(userId),
+      db.prepare(`SELECT identity_key, item_id, NULL AS archived_uid FROM axis_canonical_assignment_keys WHERE user_id = ?1
+        UNION ALL
+        SELECT NULL, axis_duplicate_of, axis_uid FROM items WHERE user_id = ?1 AND axis_duplicate_of IS NOT NULL
+          AND axis_uid IN (SELECT value FROM json_each(?2))`).bind(userId, JSON.stringify(feed.items.map(item => item.axisUid))),
     ]);
     const existingClasses = axisClasses.results;
     const identities = await resolveAxisIdentities({ feed, existingItems: axisItems.results, existingClasses, existingKeys: identityKeys.results });
@@ -79,16 +82,16 @@ export async function syncUser(env, userId, icalUrl, { fetchImpl, now = Date.now
     const statements = [];
     const classKeys = new Map([...existingClasses, ...plan.classInserts].map(row => [row.id, row.axis_key]));
     let completionStatement = -1;
-    let insertStatement = -1, classStatement = -1;
+    let insertStatement = -1, classStatement = -1, missingStatement = -1;
     if (plan.classInserts.length) {
       classStatement = statements.length;
       statements.push(jsonInsert(db, "classes", userId, plan.classInserts, "ON CONFLICT (user_id, axis_key) DO NOTHING RETURNING id"));
     }
     if (plan.itemInserts.length) {
-      const rows = plan.itemInserts.map(row => ({ ...row, class_key: classKeys.get(row.class_id) ?? null, identity_key: identities.insertKeys.get(row.axis_uid) }));
+      const rows = plan.itemInserts.map(row => ({ ...row, class_key: classKeys.get(row.class_id) ?? null, ...identities.insertKeys.get(row.axis_uid) }));
       insertStatement = statements.length;
-      // Check the snapshot inside the write transaction too: concurrent cron/connect
-      // requests can see the same old snapshot while receiving different UIDs.
+      // Another sync can register a UID, snapshot, or unique revision key while
+      // this request prepares its plan. Recheck all three in the write transaction.
       // Resolve class IDs at write time for concurrent first imports of a new class.
       statements.push(db.prepare(`INSERT INTO items (id, user_id, class_id, title, type, notes, due_date, due_time, source, axis_uid, axis_missing, updated_at)
         SELECT json_extract(j.value,'$.id'), ?2,
@@ -96,7 +99,8 @@ export async function syncUser(env, userId, icalUrl, { fetchImpl, now = Date.now
           json_extract(j.value,'$.title'), json_extract(j.value,'$.type'), json_extract(j.value,'$.notes'),
           json_extract(j.value,'$.due_date'), json_extract(j.value,'$.due_time'), 'axis', json_extract(j.value,'$.axis_uid'), 0, ?3
         FROM json_each(?1) AS j
-        WHERE NOT EXISTS (SELECT 1 FROM axis_assignment_keys WHERE user_id=?2 AND identity_key=json_extract(j.value,'$.identity_key'))
+        WHERE NOT EXISTS (SELECT 1 FROM axis_assignment_keys WHERE user_id=?2 AND identity_key IN (
+          json_extract(j.value,'$.uid_key'), json_extract(j.value,'$.snapshot_key'), json_extract(j.value,'$.singleton_key')))
         ON CONFLICT (user_id, axis_uid) DO NOTHING RETURNING id`).bind(JSON.stringify(rows), userId, finishedAt));
       const overdueIds = axisItems.results.length ? [] : overdueImportIds(rows, {
         now: now(), timeZone: account.results[0]?.time_zone || "America/Los_Angeles",
@@ -116,18 +120,27 @@ export async function syncUser(env, userId, icalUrl, { fetchImpl, now = Date.now
     }
     if (identities.links.length) statements.push(db.prepare(`INSERT INTO axis_assignment_keys (user_id, identity_key, item_id)
       SELECT ?2, json_extract(j.value,'$.identity_key'),
-        coalesce((SELECT item_id FROM axis_assignment_keys WHERE user_id=?2 AND identity_key=json_extract(j.value,'$.snapshot_key')),
-                 (SELECT id FROM items WHERE user_id=?2 AND axis_uid=json_extract(j.value,'$.axis_uid')))
+        coalesce((SELECT item_id FROM axis_canonical_assignment_keys WHERE user_id=?2 AND identity_key=json_extract(j.value,'$.uid_key')),
+                 (SELECT item_id FROM axis_canonical_assignment_keys WHERE user_id=?2 AND identity_key=json_extract(j.value,'$.snapshot_key')),
+                 (SELECT item_id FROM axis_canonical_assignment_keys WHERE user_id=?2 AND identity_key=json_extract(j.value,'$.singleton_key')),
+                 (SELECT coalesce(axis_duplicate_of, id) FROM items WHERE user_id=?2 AND axis_uid=json_extract(j.value,'$.axis_uid')))
       FROM json_each(?1) AS j WHERE true
       ON CONFLICT (user_id, identity_key) DO NOTHING`).bind(JSON.stringify(identities.links), userId));
     if (plan.itemUpdates.length) statements.push(db.prepare(ITEM_UPDATES).bind(JSON.stringify(plan.itemUpdates.map(row => ({ ...row, class_key: classKeys.get(row.class_id) ?? null }))), userId, finishedAt));
     if (plan.itemsMissing.length) {
-      statements.push(db.prepare("UPDATE items SET axis_missing = 1, updated_at = ?1 WHERE user_id = ?2 AND id IN (SELECT value FROM json_each(?3))").bind(finishedAt, userId, JSON.stringify(plan.itemsMissing)));
+      missingStatement = statements.length;
+      const incomingUids = identities.links.filter(link => link.identity_key === link.uid_key).map(link => link.uid_key);
+      // The incoming alias may have resolved to a different item during this batch.
+      statements.push(db.prepare(`UPDATE items SET axis_missing = 1, updated_at = ?1
+        WHERE user_id = ?2 AND id IN (SELECT value FROM json_each(?3)) AND completed = 0 AND deleted_at IS NULL AND axis_missing = 0
+          AND NOT EXISTS (SELECT 1 FROM axis_canonical_assignment_keys WHERE user_id = ?2 AND item_id = items.id
+            AND identity_key IN (SELECT value FROM json_each(?4)))
+        RETURNING id`).bind(finishedAt, userId, JSON.stringify(plan.itemsMissing), JSON.stringify(incomingUids)));
     }
     statements.push(
       db.prepare(`UPDATE sync_runs SET status = 'ok', finished_at = ?1,
         added = (SELECT count(*) FROM items WHERE user_id=?2 AND id IN (SELECT value FROM json_each(?3))),
-        updated = ?4, removed = ?5 WHERE id = ?6`).bind(finishedAt, userId, JSON.stringify(plan.itemInserts.map(row => row.id)), plan.counts.updated, plan.counts.removed, runId),
+        updated = ?4, removed = ${missingStatement < 0 ? "0" : "changes()"} WHERE id = ?5`).bind(finishedAt, userId, JSON.stringify(plan.itemInserts.map(row => row.id)), plan.counts.updated, runId),
       db.prepare("UPDATE axis_connections SET last_synced_at = ?, last_error = NULL, updated_at = ? WHERE user_id = ?").bind(finishedAt, finishedAt, userId),
     );
     // One transaction: a sync applies completely or not at all.
@@ -135,8 +148,9 @@ export async function syncUser(env, userId, icalUrl, { fetchImpl, now = Date.now
     const autoCompleted = completionStatement < 0 ? 0 : results[completionStatement].results.length;
     const added = insertStatement < 0 ? 0 : results[insertStatement].results.length;
     const classesAdded = classStatement < 0 ? 0 : results[classStatement].results.length;
-    if (added || classesAdded || plan.counts.updated || plan.counts.removed || autoCompleted) await broadcast(env, userId, { reload: true });
-    return { ...plan.counts, added, autoCompleted, classesAdded, lastSyncedAt: finishedAt };
+    const removed = missingStatement < 0 ? 0 : results[missingStatement].results.length;
+    if (added || classesAdded || plan.counts.updated || removed || autoCompleted) await broadcast(env, userId, { reload: true });
+    return { ...plan.counts, added, removed, autoCompleted, classesAdded, lastSyncedAt: finishedAt };
   } catch (error) {
     const message = error instanceof HttpError ? error.message : "Sync failed unexpectedly.";
     console.error("axis sync failed", userId, error instanceof HttpError ? error.message : error?.message || error);

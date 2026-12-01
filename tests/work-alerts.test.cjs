@@ -180,3 +180,90 @@ test("the resolver injection is deterministic and invalid clocks never schedule"
   assert.equal(resolved.notification.eligible, true);
   assert.equal(Alerts.deliveries(task, { now: NaN }).alarm.status, "invalid-evaluation-time");
 });
+
+test("work-start offsets independently follow rescheduling across midnight and can return to manual or linked mode", () => {
+  let prefs = Alerts.setBeforeWork(Alerts.defaults(options), "alarm", 75);
+  const overnight = { ...base, scheduledStart: "2026-11-15T00:15", workAlerts: prefs };
+  assert.deepEqual(Alerts.resolve(overnight), {
+    alarmAt: "2026-11-14T23:00", notificationAt: "2026-11-14T23:00", timeZone: "UTC",
+  });
+  assert.equal(Alerts.beforeWorkAt(overnight, 75, zone), "2026-11-14T23:00");
+  prefs = Alerts.setBeforeWork(prefs, "notification", 0);
+  let task = { ...overnight, workAlerts: prefs, scheduledStart: "2026-11-16T14:50" };
+  assert.deepEqual(Alerts.resolve(task), {
+    alarmAt: "2026-11-16T13:35", notificationAt: "2026-11-16T14:50", timeZone: "UTC",
+  });
+  assert.equal(Alerts.deliveries(task, { now }).notification.fireAt, Date.UTC(2026, 10, 16, 14, 50));
+  prefs = Alerts.editTime(prefs, "notification", "2026-11-17T08:00");
+  assert.deepEqual(prefs.notification, { enabled: true, mode: "manual", at: "2026-11-17T08:00" });
+  prefs = Alerts.follow(prefs, "alarm");
+  prefs = Alerts.follow(prefs, "notification");
+  task = { ...task, workAlerts: prefs };
+  assert.deepEqual(Alerts.resolve(task), {
+    alarmAt: "2026-11-16T14:50", notificationAt: "2026-11-16T14:50", timeZone: "UTC",
+  });
+  assert.deepEqual(prefs, Alerts.defaults(options));
+});
+
+test("work-start offsets preserve exact instants across DST gaps and both occurrences of a repeated hour", () => {
+  const pacific = "America/Los_Angeles";
+  let prefs = Alerts.setBeforeWork(Alerts.defaults({ timeZone: pacific }), "alarm", 60);
+  prefs.extras = { alarm: [], notification: [{ id: "extra", at: null, minutesBefore: 120 }] };
+  const spring = { ...base, workAlerts: prefs, scheduledStart: "2026-03-08T03:30" };
+  const evaluation = { now: Date.UTC(2026, 0, 1) };
+  const springDelivery = Alerts.deliveries(spring, evaluation).alarm;
+  assert.equal(springDelivery.wallTime, "2026-03-08T01:30");
+  assert.equal(springDelivery.fireAt, Date.UTC(2026, 2, 8, 9, 30));
+  const fall = { ...spring, scheduledStart: "2026-11-01T02:30" };
+  const fallDeliveries = Alerts.deliveries(fall, evaluation);
+  assert.equal(fallDeliveries.alarm.wallTime, "2026-11-01T01:30");
+  assert.equal(fallDeliveries.alarm.fireAt, Date.UTC(2026, 10, 1, 9, 30), "the one-hour reminder uses the later 01:30");
+  assert.equal(fallDeliveries.notification.fireAt, fallDeliveries.alarm.fireAt, "a linked banner shares the exact alarm instant");
+  const [extra] = Alerts.extraDeliveries(fall, evaluation).notification;
+  assert.equal(extra.wallTime, "2026-11-01T01:30");
+  assert.equal(extra.fireAt, Date.UTC(2026, 10, 1, 8, 30), "the two-hour reminder uses the earlier 01:30");
+  const noAnchor = { ...fall, scheduledStart: "2026-03-08T02:30" };
+  assert.equal(Alerts.deliveries(noAnchor, evaluation).alarm.status, "nonexistent-wall-time");
+  assert.equal(Alerts.extraDeliveries(noAnchor, evaluation).notification[0].status, "nonexistent-wall-time");
+  assert.doesNotThrow(() => Alerts.validate(noAnchor, evaluation));
+});
+
+test("relative reminders keep their settings when timed work is missing, all-day, disabled, or in the past", () => {
+  let prefs = Alerts.setBeforeWork(Alerts.defaults(options), "notification", 10);
+  prefs = Alerts.setBeforeWork(prefs, "alarm", 20);
+  prefs.extras = { alarm: [{ id: "early", at: null, minutesBefore: 30 }], notification: [] };
+  const noWork = { ...base, scheduledStart: null, workAlerts: prefs };
+  const allDay = { ...noWork, workAllDay: true, scheduledStart: "2026-11-15T00:00" };
+  for (const task of [noWork, allDay]) {
+    assert.deepEqual(Alerts.resolve(task), { alarmAt: null, notificationAt: null, timeZone: "UTC" });
+    assert.equal(Alerts.validate(task, { now }).notification.status, "missing-time");
+    assert.equal(Alerts.extraDeliveries(task, { now }).alarm[0].status, "missing-time");
+  }
+  const past = { ...noWork, scheduledStart: "2026-11-12T09:00" };
+  assert.equal(Alerts.validate(past, { now }).alarm.status, "past");
+  assert.equal(Alerts.extraDeliveries(past, { now }).alarm[0].status, "past");
+  const future = { ...noWork, scheduledStart: work };
+  const off = Alerts.setEnabled(prefs, "alarm", false);
+  assert.equal(off.alarm.minutesBefore, 20);
+  assert.equal(Alerts.deliveries({ ...future, workAlerts: off }, { now }).alarm.status, "disabled");
+  assert.equal(Alerts.deliveries({ ...future, workAlerts: off }, { now }).notification.fireAt, Date.UTC(2026, 10, 15, 8, 50));
+  assert.equal(Alerts.extraDeliveries(future, { now }).alarm[0].fireAt, Date.UTC(2026, 10, 15, 8, 30));
+  assert.equal(Alerts.extraDeliveries(future, { now }).alarm[0].snoozeMinutes, 5);
+});
+
+test("relative alert settings enforce integer bounds and exactly one source", () => {
+  const prefs = Alerts.defaults(options);
+  const max = Alerts.MAX_MINUTES_BEFORE;
+  assert.equal(max, 40320);
+  const relative = Alerts.setBeforeWork(prefs, "alarm", max);
+  assert.equal(Alerts.normalize(relative).alarm.minutesBefore, max);
+  for (const minutes of [-1, max + 1, 1.25, NaN, "15", null, undefined]) {
+    assert.throws(() => Alerts.setBeforeWork(prefs, "alarm", minutes), error => error.field === "alarmAt" && error.code === "invalid-lead");
+    assert.throws(() => Alerts.normalizeExtras({ notification: [{ id: "one", at: null, minutesBefore: minutes }] }), error => error.field === "notificationAt:one");
+  }
+  assert.throws(() => Alerts.normalize({ ...relative, alarm: { ...relative.alarm, at: work } }));
+  assert.throws(() => Alerts.normalize({ ...prefs, alarm: { ...prefs.alarm, minutesBefore: 15 } }));
+  assert.throws(() => Alerts.normalizeExtras({ notification: [{ id: "one", at: work, minutesBefore: 15 }] }));
+  assert.deepEqual(Alerts.normalizeExtras({ notification: [{ id: "one", at: null, minutesBefore: 0 }] }).notification,
+    [{ id: "one", at: null, minutesBefore: 0 }]);
+});

@@ -114,7 +114,7 @@
     try {
       const config = await api("GET", "/push/config");
       if (!current(token)) return;
-      const data = await api("GET", "/alarms");
+      const data = await api("GET", "/alarms?before_work_alerts=1");
       if (!current(token)) return;
       clearRecords();
       for (const record of data.alarms || []) records.set(record.item_id, record);
@@ -195,7 +195,7 @@
       return enqueue(token, async () => {
         if (!local() && serverAvailable) {
           for (const id of records.keys()) {
-            if (!active.has(String(id))) { await api("DELETE", `/alarms/${encodeURIComponent(id)}`); if (!current(token)) return; records.delete(id); }
+            if (!active.has(String(id))) { await api("DELETE", `/alarms/${encodeURIComponent(id)}?before_work_alerts=1`); if (!current(token)) return; records.delete(id); }
           }
         }
         await refreshNow(token);
@@ -218,20 +218,21 @@
       const token = generation;
       if (owner !== scope) throw stale();
       return enqueue(token, async () => {
-        const data = await api("PUT", `/alarms/${encodeURIComponent(taskID)}/additional`, { expectedRevision });
+        const data = await api("PUT", `/alarms/${encodeURIComponent(taskID)}/additional?before_work_alerts=1`, { expectedRevision });
         if (!current(token)) throw stale();
         additionalRecords.set(taskID, data.alarms || []);
       });
     },
-    async save(taskID, wallTime, { timeZone: zone = window.DuckReminderDomain.browserTimeZone(), scope: owner = scope } = {}) {
+    async save(taskID, wallTime, { timeZone: zone = window.DuckReminderDomain.browserTimeZone(), scope: owner = scope, fireAt } = {}) {
       const token = generation;
       if (owner !== scope) throw stale();
       if (!serverAvailable) { if (wallTime) throw new Error("Background notifications are unavailable. This task can use an open-page reminder instead."); return; }
       return enqueue(token, async () => {
-        if (!wallTime) { await api("DELETE", `/alarms/${encodeURIComponent(taskID)}`); if (current(token)) records.delete(taskID); return; }
-        const resolved = window.DuckReminderDomain.wallTimeToEpoch(wallTime.slice(0, 10), wallTime.slice(11, 16), zone);
-        if (!resolved.ok) throw new Error("That notification time does not exist in your time zone.");
-        const data = await api("PUT", `/alarms/${encodeURIComponent(taskID)}`, { fireAt: resolved.epoch, timeZone: zone });
+        const path = `/alarms/${encodeURIComponent(taskID)}?before_work_alerts=1`;
+        if (!wallTime) { await api("DELETE", path); if (current(token)) records.delete(taskID); return; }
+        const epoch = Number.isFinite(fireAt) ? fireAt : window.DuckReminderDomain.wallTimeToEpoch(wallTime.slice(0, 10), wallTime.slice(11, 16), zone).epoch;
+        if (!Number.isFinite(epoch)) throw new Error("That notification time does not exist in your time zone.");
+        const data = await api("PUT", path, { fireAt: epoch, timeZone: zone });
         if (!current(token)) throw stale();
         records.set(taskID, data.alarm); return data.alarm;
       });

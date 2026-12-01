@@ -22,7 +22,10 @@ function fixture() {
   const values = { id: "legacy", title: "Legacy task", scheduledStart: work, dueDate: "", dueTime: "", durationMinutes: 45, completed: false };
   const formValues = { title: values.title, classId: "", priority: "Medium", dueDate: "", dueTime: "", scheduledDate: work.slice(0, 10), scheduledTime: work.slice(11), durationMinutes: "45", notes: "", reminderChoice: "off", actualMinutes: "", importance: "", urgency: "auto", alarmAt: work, notificationAt: work, alarmSound: "system", alarmSnooze: "5" };
   Object.assign(formValues, WorkRange.fromStart(work.slice(0, 10), work.slice(11), 45));
-  const elements = Object.fromEntries(Object.keys(formValues).map(name => [name, { get value() { return formValues[name]; }, set value(value) { formValues[name] = value; }, focus() {} }]));
+  const elements = Object.fromEntries(Object.keys(formValues).map(name => [name, {
+    get value() { return formValues[name]; }, set value(value) { formValues[name] = value; },
+    getAttribute() { return null; }, focus() {},
+  }]));
   const listeners = {}, writes = [], notices = [], messages = new Map(), pending = deferred();
   let legacy = {}, renders = 0;
   const form = { elements, values: formValues, addEventListener(name, callback) { listeners[name] = callback; } };
@@ -56,7 +59,7 @@ function fixture() {
     renders: () => renders,
     begin() { context.taskAlertHydration = vm.runInContext('hydrateTaskAlertEditor(tasks[0], taskAlertEditorVersion, plannerOwnerVersion)', context); return context.taskAlertHydration; },
     loadLegacy() { legacy = { legacyAlarmAt: legacyAlarm, legacyNotificationAt: legacyNotification, legacySound: "gentle", legacySnoozeMinutes: 10 }; pending.resolve(); },
-    edit(name, value) { formValues[name] = value; listeners.change({ target: { name, value, checked: value } }); },
+    edit(name, value) { formValues[name] = value; listeners.change({ target: { name, value, checked: value, getAttribute() { return null; } } }); },
     follow(channel) { listeners.click({ target: { closest: () => ({ dataset: { followAlert: channel } }) } }); },
     submit() { return listeners.submit({ preventDefault() {} }); },
   };

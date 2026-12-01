@@ -16,13 +16,19 @@ Use the original white Sigma duck identity for mascot artwork, preserving the cu
 Animated poses use a complete duck body and visible orange webbed feet on land. Front views have a plain body outline with no visible tail or feather/wing lines on the chest; a lifted wing appears only to wave. Keep the head-only original for the brand icon.
 The Daily progress pond uses a right-facing side-profile swimming duck; other mascot placements retain their front-facing poses.
 
+## UI Copy
+
+Keep only copy that identifies a control, supports an action, or communicates a necessary status. Remove repeated labels, generic help text, and descriptions the surrounding controls already convey. Keep concise errors and relevant permission and delivery limits.
+
 ## UI Opening and Closing Transitions
 
 The [DuckPlan design handbook](docs/design-handbook.md) covers two-way motion for app-owned panels, including date and time pickers.
 
 All UI editing must include transitions for both expansion/opening and collapse/closing of affected sections, menus, drawers and dialogs. Keep content mounted until closing finishes; preserve explicit instant-action preferences, reduced motion, focus and rapid reversal. Follow `.cursor/rules/ui-transition-requirement.mdc`. This design rule does not authorize public deployment or native bundle synchronization.
 
-Use the [DuckPlan inline scroll wheel skill](.cursor/skills/duckplan-scroll-wheel/SKILL.md) for time wheels. Repeat, Frequency, and Ends use animated drawer lists.
+Keep the frame and scroll position steady when expanded content already fits. When a sticky control or viewport edge would cover newly revealed content, scroll only as far as needed with the expansion. Check that direct activations and shortcuts begin and settle smoothly.
+
+Use the [DuckPlan date and time picker skill](.cursor/skills/duckplan-scroll-wheel/SKILL.md) for paired date and time fields and time wheels. Repeat opens in a separate pop-out with a Custom repeat view. Inside Custom repeat, Frequency and Ends use animated choice lists.
 
 ## Mandatory Mobile UI Verification
 

@@ -46,3 +46,26 @@ test("sample seeding does not write to a signed-in account", async () => {
   assert.equal(await Demo.seed({ demo: { enabled: true }, store, model: Model, alerts: Alerts }), 0);
   assert.equal(writes, 0);
 });
+
+test("feature samples are isolated, cover the timing combinations and do not restore deleted examples", async () => {
+  const tasks = [], date = Model.todayKey();
+  const demos = storage();
+  demos.setItem("duckplan-demo-tasks-v1", "ordinary planner");
+  const demo = Demo.configure({ location: { ...location, search: "?demo=features-20261130" }, storage: demos });
+  const store = { mode: "local", user: null, listClasses: () => [], listItems: () => tasks, upsertItem: async task => tasks.push(task) };
+  assert.equal(demo.mode, "features");
+  assert.equal(await Demo.seed({ demo, store, model: Model, alerts: Alerts }), 6);
+  assert.equal(demos.getItem("duckplan-demo-tasks-v1"), "ordinary planner");
+  assert.ok(tasks.some(task => task.scheduledStart && task.dueDate === date && task.dueTime));
+  assert.ok(tasks.some(task => !task.scheduledStart && task.dueDate === date && !task.dueTime));
+  assert.ok(tasks.some(task => task.scheduledStart && !task.dueDate));
+  assert.ok(tasks.some(task => task.workAllDay && task.workRepeat?.count === 3));
+  const alertTask = tasks.find(task => task.workAlerts.extras);
+  for (const channel of ["alarm", "notification"]) {
+    assert.equal(alertTask.workAlerts.extras[channel].length, 2);
+    assert.ok(alertTask.workAlerts.extras[channel].every(alert => alert.at.slice(0, 10) < date));
+  }
+  tasks.pop();
+  assert.equal(await Demo.seed({ demo, store, model: Model, alerts: Alerts }), 0);
+  assert.equal(tasks.length, 5);
+});

@@ -7,8 +7,10 @@ alwaysApply: true
 
 - Include date and time pickers and calendar panels in the same two-way motion requirement as sections, menus, drawers, and dialogs. Apply the [design handbook](../../docs/design-handbook.md) from the actual launcher.
 - Start the opening response on activation. Expand inline panels in the layout and use the shared launcher motion for overlays. Inspect intermediate frames for abrupt snaps.
+- Keep a fitting expansion in the current frame and scroll position. If content would be clipped, animate only the necessary viewport movement alongside the expansion. Account for the actual sticky header and footer, and verify that opening from a shortcut and finishing the animation both avoid an instant jump.
 - Start closing motion before applying `hidden`, closing/removing the element or retiring its layout space. Preserve final layout without a snap and move related headings/dividers with their content.
 - Reuse the approved motion language and existing transition helpers. Honor explicit requests for instant actions and reduced-motion settings.
 - Keep interactions reversible under rapid clicks, clean up interrupted animations on navigation/context changes and preserve focus, `aria-expanded`, inert state and keyboard access.
 - Animate presentation without delaying task persistence. Verify opening, closing, interruption, responsive bounds and reduced motion in a real browser.
+- Apply a valid single choice immediately, start the short closing transition and restore focus to its launcher. Selecting Daily in Repeat is one example. Keep multi-select and multi-field editors open until Done or dismissal.
 - Website edits do not authorize updating the frozen native bundle; follow the mobile release gate.

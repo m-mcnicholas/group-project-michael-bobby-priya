@@ -743,6 +743,14 @@ function renderClassOptions() {
   const current = select.value;
   select.innerHTML = `${store.listClasses({ includeArchived: true }).map((info) => `<option value="${info.id}">${safeText(info.name)}${info.archived ? " (archived)" : ""}</option>`).join("")}<option value="">No class</option>`;
   select.value = current;
+  if (els.modal.open) renderTaskClassColor();
+}
+
+function renderTaskClassColor() {
+  const { color } = store.classById(els.form.elements.classId.value);
+  const summary = document.querySelector("#task-detail-summary");
+  if (/^#[\da-f]{6}$/i.test(color)) summary.style.setProperty("--task-class-color", color);
+  else summary.style.removeProperty("--task-class-color");
 }
 
 function relativeSyncTime(value) {
@@ -1632,13 +1640,19 @@ function openTaskEditorWithFocus(focusField, editorVersion, ownerVersion) {
     if (!untouched || modalClosing || !els.modal.open || editorVersion !== taskAlertEditorVersion || ownerVersion !== plannerOwnerVersion) return;
     const active = document.activeElement;
     if (!els.modal.contains(active) || active === els.modal || active === els.form || active === els.form.elements.title || active?.id === "close-task-modal") {
+      if (globalThis.DuckTaskTimingPanel?.openForMissingField(focusField)) return;
       const target = globalThis.DuckTaskDatePicker?.triggerFor(focusField) || els.form.elements[focusField] || els.form.elements.title;
       target.focus({ preventScroll: true });
       if (modalClosing || !els.modal.open || editorVersion !== taskAlertEditorVersion || ownerVersion !== plannerOwnerVersion || document.activeElement !== target) return;
       const form = els.form, bounds = form.getBoundingClientRect?.(), field = target.getBoundingClientRect?.();
       if (!bounds || !field || !(form.clientHeight > 0)) return;
-      const top = bounds.top + (form.clientTop || 0), bottom = top + form.clientHeight;
-      const inset = Math.min(8, Math.max(0, (form.clientHeight - (field.bottom - field.top)) / 2));
+      const viewportTop = bounds.top + (form.clientTop || 0), viewportBottom = viewportTop + form.clientHeight;
+      const heading = form.querySelector(".modal-heading")?.getBoundingClientRect();
+      const actions = form.querySelector(".modal-actions")?.getBoundingClientRect();
+      const top = Math.max(viewportTop, heading?.bottom ?? viewportTop);
+      const bottom = Math.min(viewportBottom, actions?.top ?? viewportBottom);
+      if (bottom <= top) return;
+      const inset = Math.min(8, Math.max(0, (bottom - top - (field.bottom - field.top)) / 2));
       const delta = field.top < top + inset ? field.top - top - inset : field.bottom > bottom - inset ? field.bottom - bottom + inset : 0;
       const next = Math.max(0, Math.min(form.scrollHeight - form.clientHeight, form.scrollTop + delta));
       if (delta && next !== form.scrollTop) form.scrollTop = next;
@@ -1667,6 +1681,13 @@ function updateAdditionalAlertControls() {
       const label = `${channel === "alarm" ? "Alarm" : "Notification"} ${index + 2}`;
       row.querySelector("label").textContent = label;
       row.querySelector("button").setAttribute("aria-label", `Remove ${label.toLowerCase()}`);
+      const input = row.querySelector("input");
+      if (Number.isInteger(entry.minutesBefore)) {
+        input.value = window.DuckWorkAlerts.beforeWorkAt(taskAlertDraft(), entry.minutesBefore, taskAlertPreferences.timeZone) || "";
+      }
+      window.DuckAlertTimePicker?.sync(input, `${label} date and time`, {
+        minutesBefore: entry.minutesBefore, available: store.supportsBeforeWorkAlerts && supported,
+      });
     });
     document.querySelector(`[data-add-alert="${channel}"]`).disabled = !supported || entries.length >= limit;
     const count = entries.length + Number(taskAlertPreferences[channel].enabled);
@@ -1684,12 +1705,13 @@ function updateAdditionalAlertControls() {
   }
   const note = document.querySelector("#task-extra-alert-help");
   note.hidden = supported;
-  note.textContent = "Additional alerts require the updated DuckPlan server.";
-  document.querySelector("#task-alarm-help").textContent = additionalAlertDraft.alarm.length
-    ? "Additional alarm times are saved. Ringing them requires an updated iPhone app."
-    : window.DuckTaskAlarms.native
-      ? "Rings on this iPhone. Alarm permission is separate from normal notifications."
-      : "Ringing alarms are available in the iPhone app. This preference is saved for it.";
+  note.textContent = "Extra alerts need a server update.";
+  const alarms = window.DuckTaskAlarms;
+  const alarmHelp = document.querySelector("#task-alarm-help");
+  alarmHelp.textContent = !alarms.native ? "Rings in the iPhone app only."
+    : additionalAlertDraft.alarm.length ? "Extra alarms need an iPhone app update."
+      : !alarms.available ? "Enable ringing alarms in Settings." : "";
+  alarmHelp.hidden = !alarmHelp.textContent || !(taskAlertPreferences.alarm.enabled || additionalAlertDraft.alarm.length);
 }
 function appendAdditionalAlert(channel, entry) {
   const row = document.querySelector("#work-extra-alert-template").content.firstElementChild.cloneNode(true);
@@ -1701,14 +1723,25 @@ function appendAdditionalAlert(channel, entry) {
   const clearError = () => {
     if (input.getAttribute("aria-invalid") === "true") document.querySelector("#task-alarm-save-error").textContent = "";
     input.removeAttribute("aria-invalid");
+    window.DuckAlertTimePicker?.sync(input);
   };
   input.addEventListener("input", () => {
     entry.at = input.value;
+    delete entry.minutesBefore;
     additionalAlertsEdited = true;
     clearError();
   });
+  input.addEventListener("duck-alert-offset-change", event => {
+    entry.at = null;
+    entry.minutesBefore = event.detail;
+    additionalAlertsEdited = true;
+    clearError();
+    updateAdditionalAlertControls();
+  });
   row.querySelector("button").addEventListener("click", () => {
     clearError();
+    window.DuckTimeWheel?.closeWithin(row);
+    window.DuckAlertTimePicker?.closeWithin(row);
     additionalAlertDraft[channel] = additionalAlertDraft[channel].filter(item => item.id !== entry.id);
     additionalAlertsEdited = true;
     updateAdditionalAlertControls();
@@ -1717,12 +1750,17 @@ function appendAdditionalAlert(channel, entry) {
     Promise.allSettled(row.getAnimations().map(animation => animation.finished)).then(() => row.remove());
   });
   document.querySelector(`[data-extra-alerts="${channel}"]`).append(row);
+  const trigger = window.DuckAlertTimePicker?.attach(input, channel === "alarm" ? "Alarm date and time" : "Notification date and time");
+  if (trigger) row.querySelector("label").htmlFor = trigger.id;
   return row;
 }
 function resetAdditionalAlertDraft() {
   additionalAlertDraft = { alarm: [], notification: [] };
   for (const channel of ["alarm", "notification"]) {
-    document.querySelector(`[data-extra-alerts="${channel}"]`).replaceChildren();
+    const list = document.querySelector(`[data-extra-alerts="${channel}"]`);
+    window.DuckTimeWheel?.closeWithin(list);
+    window.DuckAlertTimePicker?.closeWithin(list);
+    list.replaceChildren();
     for (const entry of taskAlertPreferences.extras?.[channel] || []) {
       const draft = { ...entry };
       additionalAlertDraft[channel].push(draft);
@@ -1739,7 +1777,7 @@ function renderWorkTimingMode(animate = false) {
   else end.hidden = allDay;
   document.querySelector("#work-range-help").textContent = allDay
     ? "Shows at the top of the selected day."
-    : "Choose when work starts and ends. For overnight work, set the next end date.";
+    : "For overnight work, choose the next end date.";
   window.DuckTaskDatePicker?.sync();
 }
 document.querySelector("#task-schedule-options").addEventListener("toggle", event => {
@@ -1754,8 +1792,10 @@ els.form.addEventListener("click", event => {
   additionalAlertsEdited = true;
   const row = appendAdditionalAlert(channel, entry);
   updateAdditionalAlertControls();
-  window.DuckExpansionMotion.setExpanded(row, true);
-  row.querySelector("input").focus();
+  const input = row.querySelector("input");
+  const target = window.DuckAlertTimePicker?.triggerFor(input) || input;
+  window.DuckExpansionMotion.setExpanded(row, true, { reveal: target });
+  target.focus({ preventScroll: true });
 });
 function renderTaskAlertFields() {
   if (!taskAlertPreferences) return;
@@ -1765,38 +1805,48 @@ function renderTaskAlertFields() {
     els.form.elements[`${channel}Enabled`].checked = pref.enabled;
     field.value = times[`${channel}At`] || "";
     field.disabled = !pref.enabled;
-    document.querySelector(`#${channel}-link-status`).textContent = pref.mode === "manual" ? "Custom time" : channel === "alarm" ? "Follows work start" : "Follows alarm time";
-    document.querySelector(`[data-follow-alert="${channel}"]`).disabled = pref.mode !== "manual";
+    const beforeWork = pref.mode === "before-work";
+    window.DuckAlertTimePicker?.sync(field, null, {
+      minutesBefore: beforeWork ? pref.minutesBefore : undefined, available: store.supportsBeforeWorkAlerts,
+    });
+    const status = document.querySelector(`#${channel}-link-status`);
+    status.textContent = pref.enabled && field.value && !beforeWork && pref.mode !== "manual"
+      ? channel === "alarm" ? "At work start" : "At alarm time" : "";
+    status.hidden = !status.textContent;
+    const follow = document.querySelector(`[data-follow-alert="${channel}"]`);
+    follow.hidden = !pref.enabled || (!beforeWork && pref.mode !== "manual");
+    follow.parentElement.hidden = status.hidden && follow.hidden;
   }
   els.form.elements.alarmSound.value = taskAlertPreferences.alarm.sound;
   els.form.elements.alarmSnooze.value = String(taskAlertPreferences.alarm.snoozeMinutes);
-  document.querySelector("#task-notification-help").textContent = window.DuckTaskNotifications.native
-    ? "Shows a normal banner, separately from the ringing alarm. Allow notifications on this device."
-    : window.DuckTaskNotifications.canSave()
-      ? "Enable notifications on this device to receive a banner while DuckPlan is closed. Delivery depends on device and connection settings."
-      : "Local reminders appear while this page is open. Enable notifications for browser banners; sign in on the hosted app for closed-page delivery.";
+  const notifications = window.DuckTaskNotifications;
+  const notificationHelp = document.querySelector("#task-notification-help");
+  notificationHelp.textContent = notifications.available ? ""
+    : notifications.foregroundEnabled === false ? "Paused on this device."
+      : notifications.native ? "Enable notifications in Settings." : "While DuckPlan is open.";
+  notificationHelp.hidden = !notificationHelp.textContent || !(taskAlertPreferences.notification.enabled || additionalAlertDraft.notification.length);
   const deliveries = domain.deliveries(draft), pending = Object.values(deliveries).filter(item => !["disabled", "unconfigured"].includes(item.status));
-  document.querySelector("#task-alert-time-help").textContent = draft.workAllDay && !times.alarmAt && !times.notificationAt
-    ? "All-day work has no start time. Choose a time for each alert you want."
-    : !times.alarmAt && !times.notificationAt
-    ? "Choose a work start or custom alert time. Enabled alerts will follow it."
-    : pending.some(item => ["past", "too-soon"].includes(item.status))
-      ? "Past start times are kept on the calendar; their alerts are not scheduled."
-      : pending.some(item => item.status === "too-far") ? "Device alerts can be scheduled up to one year ahead." : "Each alert can be turned off or given its own time.";
+  document.querySelector("#task-alert-time-help").textContent = pending.some(item => ["past", "too-soon"].includes(item.status))
+    ? "Too late to schedule one or more alerts."
+    : pending.some(item => item.status === "too-far") ? "Device alerts need a time within one year."
+      : (taskAlertPreferences.alarm.enabled || taskAlertPreferences.notification.enabled) && !times.alarmAt && !times.notificationAt
+        ? "Choose a work start or an exact alert time." : "";
   const current = tasks.find(task => task.id === editingTaskId);
   document.querySelector("#task-alert-storage-help").hidden = !(store.mode === "cloud" && (store.supportsWorkAlerts === false || current?.workAlertsDeviceOnly));
-  document.querySelector("#task-actual-time-help").textContent = store.mode === "cloud" && store.supportsTaskDetails && !current?.taskDetailsDeviceOnly
-    ? "Log the total time you worked on this task. It is saved with your account and shared across your devices."
-    : "Log the total time you worked on this task. It is saved on this device.";
-  document.querySelector("#task-alarm-account").hidden = Boolean(store.user) || Boolean(window.DuckTaskAlarms.native);
-  document.querySelector("#task-alarm-signup").href = store.configured ? new URL("#settings", location.href).href : "https://duckplan-latest.ocs-learning.workers.dev/#settings";
+  document.querySelector("#task-alert-offset-help").hidden = store.supportsBeforeWorkAlerts !== false;
+  const timeHelp = document.querySelector("#task-actual-time-help");
+  timeHelp.hidden = store.mode === "cloud" && store.supportsTaskDetails && !current?.taskDetailsDeviceOnly;
+  timeHelp.textContent = timeHelp.hidden ? "" : "Saved on this device.";
   updateAdditionalAlertControls();
 }
 function validateEditedTaskAlerts(task) {
   const prefs = window.DuckWorkAlerts.normalize(task.workAlerts);
   const alarmChanged = taskAlertTimeChanges.has("alarm"), notificationChanged = taskAlertTimeChanges.has("notification");
   if (!alarmChanged) {
-    prefs.alarm = { ...prefs.alarm, enabled: false, mode: "work", at: null };
+    prefs.alarm.enabled = false;
+    prefs.alarm.mode = "work";
+    prefs.alarm.at = null;
+    delete prefs.alarm.minutesBefore;
     if (prefs.notification.mode === "alarm") prefs.notification.enabled = false;
   }
   if (!notificationChanged && !(alarmChanged && prefs.notification.mode === "alarm")) prefs.notification.enabled = false;
@@ -1808,7 +1858,8 @@ function hydrateTaskAlertEditor(values, editorVersion, ownerVersion) {
     const hydrated = workAlerts.preferences({ ...values, scheduledStart: taskAlertDraft().scheduledStart });
     for (const field of taskAlertTouchedFields) {
       const [channel, key] = field.split(".");
-      hydrated[channel][key] = taskAlertPreferences[channel][key];
+      if (Object.hasOwn(taskAlertPreferences[channel], key)) hydrated[channel][key] = taskAlertPreferences[channel][key];
+      else delete hydrated[channel][key];
     }
     taskAlertPreferences = hydrated;
     if (!additionalAlertsEdited) resetAdditionalAlertDraft();
@@ -1818,19 +1869,42 @@ function hydrateTaskAlertEditor(values, editorVersion, ownerVersion) {
 els.form.addEventListener("input", event => {
   if (["scheduledDate", "scheduledTime"].includes(event.target.name)) renderTaskAlertFields();
 });
+els.form.addEventListener("duck-alert-offset-change", event => {
+  const channel = ({ alarmAt: "alarm", notificationAt: "notification" })[event.target.name];
+  if (!channel || !taskAlertPreferences || !store.supportsBeforeWorkAlerts) return;
+  const field = event.target;
+  if (field.getAttribute("aria-invalid") === "true") {
+    field.removeAttribute("aria-invalid");
+    document.querySelector("#task-alarm-save-error").textContent = "";
+  }
+  taskAlertPreferences = window.DuckWorkAlerts.setBeforeWork(taskAlertPreferences, channel, event.detail);
+  for (const key of ["mode", "at", "minutesBefore"]) taskAlertTouchedFields.add(`${channel}.${key}`);
+  taskAlertTimeChanges.add(channel);
+  renderTaskAlertFields();
+});
 els.form.addEventListener("change", event => {
   if (!taskAlertPreferences) return;
   const name = event.target.name;
   if (name === "workAllDay") renderWorkTimingMode(true);
   for (const channel of ["alarm", "notification"]) {
     if (name === `${channel}At`) {
+      if (event.target.getAttribute("aria-invalid") === "true") {
+        event.target.removeAttribute("aria-invalid");
+        document.querySelector("#task-alarm-save-error").textContent = "";
+      }
       taskAlertPreferences = window.DuckWorkAlerts.editTime(taskAlertPreferences, channel, event.target.value);
       taskAlertTouchedFields.add(`${channel}.mode`); taskAlertTouchedFields.add(`${channel}.at`);
+      taskAlertTouchedFields.add(`${channel}.minutesBefore`);
       if (!event.target.value) taskAlertTouchedFields.add(`${channel}.enabled`);
       taskAlertTimeChanges.add(channel);
     }
     if (name === `${channel}Enabled`) {
       const previous = taskAlertPreferences[channel];
+      const field = els.form.elements[`${channel}At`];
+      if (!event.target.checked && field.getAttribute("aria-invalid") === "true") {
+        field.removeAttribute("aria-invalid");
+        document.querySelector("#task-alarm-save-error").textContent = "";
+      }
       taskAlertPreferences = window.DuckWorkAlerts.setEnabled(taskAlertPreferences, channel, event.target.checked);
       taskAlertTouchedFields.add(`${channel}.enabled`);
       if (event.target.checked && previous.mode === "manual" && previous.at === null) {
@@ -1842,17 +1916,26 @@ els.form.addEventListener("change", event => {
   if (name === "alarmSound") { taskAlertPreferences.alarm.sound = event.target.value; taskAlertTouchedFields.add("alarm.sound"); }
   if (name === "alarmSnooze") { taskAlertPreferences.alarm.snoozeMinutes = Number(event.target.value); taskAlertTouchedFields.add("alarm.snoozeMinutes"); }
   renderTaskAlertFields();
+  window.DuckTimeWheel?.sync();
 });
 els.form.addEventListener("click", event => {
   const button = event.target.closest("[data-follow-alert]");
-  if (!button || !taskAlertPreferences) return;
+  if (!button || button.hidden || !taskAlertPreferences) return;
+  window.DuckTimeWheel?.closeWithin(button.closest("fieldset"));
+  window.DuckAlertTimePicker?.closeWithin(button.closest("fieldset"));
   taskAlertTouchedFields.add(`${button.dataset.followAlert}.mode`); taskAlertTouchedFields.add(`${button.dataset.followAlert}.at`);
+  taskAlertTouchedFields.add(`${button.dataset.followAlert}.minutesBefore`);
   taskAlertPreferences = window.DuckWorkAlerts.follow(taskAlertPreferences, button.dataset.followAlert);
   taskAlertTimeChanges.add(button.dataset.followAlert);
+  if (document.activeElement === button) {
+    const field = els.form.elements[`${button.dataset.followAlert}At`];
+    (window.DuckAlertTimePicker?.triggerFor(field) || field).focus({ preventScroll: true });
+  }
   renderTaskAlertFields();
 });
 function openModal(prefill = {}) {
   cancelModalFocus();
+  window.DuckTaskTimingPanel?.reset();
   calendarTaskPreview.close({ immediate: true, restoreFocus: false });
   viewTransitions.settle();
   const source = prefill.source || (document.activeElement?.matches("button,[role='button'],a")
@@ -1864,6 +1947,7 @@ function openModal(prefill = {}) {
   const { id: ignoredDraftId, ...draft } = prefill.draft || {};
   pendingTaskDraft = editingTaskId ? null : draft;
   els.form.reset();
+  for (const name of ["alarmAt", "notificationAt"]) els.form.elements[name].removeAttribute("aria-invalid");
   const task = editingTaskId ? tasks.find((item) => item.id === editingTaskId) : null;
   const values = task || pendingTaskDraft || {};
   const scheduled = Model.scheduledParts(values);
@@ -1874,13 +1958,15 @@ function openModal(prefill = {}) {
   els.deleteTask.hidden = !task;
   els.form.elements.title.value = values.title || "";
   els.form.elements.classId.value = values.classId !== undefined ? values.classId || "" : store.listClasses()[0]?.id || "";
+  renderTaskClassColor();
   els.form.elements.priority.value = values.priority || "Medium";
   els.form.elements.dueDate.value = task ? task.dueDate || "" : prefill.dueDate ?? values.dueDate ?? "";
   els.form.elements.dueTime.value = values.dueTime || prefill.dueTime || "";
   els.form.elements.notes.value = values.notes || "";
   els.form.elements.importance.value = values.importance || "";
   els.form.elements.urgency.value = values.urgency || "auto";
-  workTimeEditor.reset(scheduled?.date || prefill.scheduledDate || "", scheduled?.time || prefill.scheduledTime || "", values.durationMinutes || prefill.durationMinutes || (task ? 45 : 60), Model.scheduledEndAt(values), values.workAllDay);
+  const workDuration = task && !scheduled ? 60 : values.durationMinutes || prefill.durationMinutes || (task ? 45 : 60);
+  workTimeEditor.reset(scheduled?.date || prefill.scheduledDate || "", scheduled?.time || prefill.scheduledTime || "", workDuration, Model.scheduledEndAt(values), values.workAllDay);
   renderWorkTimingMode();
   workRepeatEditor.reset(values.workRepeat, store.supportsWorkRepeat !== false);
   window.DuckTaskDatePicker?.sync();
@@ -1907,8 +1993,9 @@ function openModal(prefill = {}) {
   // clarity observer applies the same state after the dialog opens.
   window.DuckExpansionMotion?.settleWithin(els.modal);
   document.querySelector("#task-detail-options").open = Boolean(editingTaskId);
-  document.querySelector("#task-schedule-options").open = Boolean(els.form.elements.scheduledDate.value || prefill.reschedule);
-  document.querySelector("#task-deadline-options").open = Boolean(els.form.elements.dueDate.value || prefill.addDueDate);
+  document.querySelector("#task-schedule-options").open = Boolean(els.form.elements.scheduledDate.value);
+  document.querySelector("#task-deadline-options").open = Boolean(els.form.elements.dueDate.value);
+  window.DuckTaskTimingPanel?.sync();
   document.querySelector("#actual-time-options").open = Boolean(task && Number.isInteger(task.actualMinutes));
   taskLibrary?.renderTaskResources(els.form.elements.classId.value);
   DuckPopupMotion.mark(modalAnchor, "fields");
@@ -1917,6 +2004,7 @@ function openModal(prefill = {}) {
 function closeModal() {
   if (!els.modal.open || modalClosing) return;
   cancelModalFocus();
+  window.DuckTaskTimingPanel?.reset();
   modalClosing = true;
   els.modal.inert = true;
   DuckPopupMotion.close(els.modal, modalAnchor, () => {
@@ -1929,7 +2017,7 @@ function closeModal() {
   });
 }
 els.modal.addEventListener("cancel", (event) => {
-  if (event.defaultPrevented) return;
+  if (event.target !== els.modal || event.defaultPrevented) return;
   event.preventDefault();
   closeModal();
 });
@@ -1993,8 +2081,7 @@ document.addEventListener("click", (event) => {
   if (calendarItem) {
     const taskId = calendarItem.dataset.selectTask;
     if (selectedTaskId !== taskId) selectTask(taskId);
-    const task = tasks.find(item => item.id === taskId);
-    if (calendarItem.dataset.calendarKind === "work" && task?.dueDate && !task.completed) calendarRelationships.select(calendarItem, { keyboard: event.detail === 0 });
+    if (calendarItem.dataset.calendarKind === "work") calendarRelationships.select(calendarItem);
     else calendarTaskPreview.open(taskId, calendarItem);
     return;
   }
@@ -2069,7 +2156,10 @@ document.querySelectorAll("[data-task-layout]").forEach((button) => button.addEv
   taskLayout = button.dataset.taskLayout;
   renderAllTasks(); setupButtonMaterial();
 }));
-els.form.elements.classId.addEventListener("change", () => taskLibrary?.renderTaskResources(els.form.elements.classId.value));
+els.form.elements.classId.addEventListener("change", () => {
+  renderTaskClassColor();
+  taskLibrary?.renderTaskResources(els.form.elements.classId.value);
+});
 
 function templateCalendarPlacement(event, template) {
   const target = event.target.closest("[data-slot-date], [data-date], [data-deadline-date]");
@@ -2438,8 +2528,9 @@ els.form.addEventListener("submit", async (event) => {
     if (store.supportsWorkRepeat !== false) workRange.workRepeat = repeat;
   }
   catch (error) {
-    const message = document.querySelector("#task-form-error"); message.hidden = false; message.textContent = error.message;
     window.DuckExpansionMotion.setExpanded(document.querySelector("#task-schedule-options"), true);
+    if (workRepeatEditor.revealError?.(error)) return;
+    const message = document.querySelector("#task-form-error"); message.hidden = false; message.textContent = error.message;
     const target = window.DuckTaskDatePicker?.triggerFor(error.control?.name || error.field) || error.control || (error.field ? els.form.querySelector(`[data-time-field="${error.field}"]`) || els.form.elements[error.field]
       : els.form.querySelector('[data-repeat-field="workRepeatPreset"]:not([hidden])') || els.form.elements.workRepeatPreset);
     target?.focus();
@@ -2454,7 +2545,7 @@ els.form.addEventListener("submit", async (event) => {
   try {
     for (const channel of ["alarm", "notification"]) {
       for (const entry of additionalAlertDraft[channel]) {
-        if (window.DuckWorkAlerts.validWallTime(entry.at)) continue;
+        if (Number.isInteger(entry.minutesBefore) || window.DuckWorkAlerts.validWallTime(entry.at)) continue;
         const error = new Error(`Choose a date and time for each additional ${channel}.`);
         error.field = `${channel}At:${entry.id}`;
         throw error;
@@ -2467,7 +2558,9 @@ els.form.addEventListener("submit", async (event) => {
     window.DuckExpansionMotion.setExpanded(document.querySelector("#task-alarm-options"), true);
     const field = document.getElementById(error.field) || els.form.elements[error.field];
     field?.setAttribute("aria-invalid", "true");
-    field?.focus();
+    const picker = field && window.DuckAlertTimePicker;
+    picker?.sync(field);
+    (picker?.triggerFor(field) || field)?.focus();
     return;
   }
   els.saveTask.disabled=true;
@@ -2681,7 +2774,7 @@ store.init().then(async () => {
   const sampleCount = await window.DuckCompletionDemo?.seed({ demo: completionDemo, store, model: Model, alerts: window.DuckWorkAlerts });
   if (completionDemo?.enabled) {
     selectDate(nowKey());
-    if (document.body.dataset.view === "calendar") setTaskPanel(true, false);
+    if (completionDemo.mode === "completion" && document.body.dataset.view === "calendar") setTaskPanel(true, false);
     if (sampleCount) showToast(`${sampleCount} sample tasks added.`);
   }
   workAlertContextReady = true;
