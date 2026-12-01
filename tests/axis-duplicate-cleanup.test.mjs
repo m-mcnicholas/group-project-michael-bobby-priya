@@ -16,13 +16,13 @@ function fixture(db = createFakeD1()) {
     raw.prepare("INSERT INTO classes(id,user_id,name,axis_key) VALUES (?,?,?,?)").run(owner + "-math", owner, "Math", "Math - 1");
   }
   const insert = raw.prepare(`INSERT INTO items
-    (id,user_id,class_id,title,notes,source,axis_uid,axis_missing,created_at,updated_at,due_date,type,scheduled_start,completed,deleted_at,work_alerts)
-    VALUES (?,?,?,?,?,?,?,?,?,?,'2026-11-26','assignment',?,?,?,?)`);
+    (id,user_id,class_id,title,notes,source,axis_uid,axis_missing,created_at,updated_at,due_date,type,scheduled_start,completed,completed_at,deleted_at,work_alerts)
+    VALUES (?,?,?,?,?,?,?,?,?,?,'2026-11-26','assignment',?,?,?,?,?)`);
   const assignment = (id, changes = {}) => {
     const data = { owner: "anna", title: "Questions", notes: "Read the examples", source: "axis", uid: id, missing: 1, created: OLD_TIME,
-      scheduled: null, completed: 0, deleted: null, alerts: null, ...changes };
+      scheduled: null, completed: 0, completedAt: null, deleted: null, alerts: null, ...changes };
     insert.run(id, data.owner, data.owner + "-math", data.title, data.notes, data.source, data.uid, data.missing,
-      data.created, data.created, data.scheduled, data.completed, data.deleted, data.alerts);
+      data.created, data.created, data.scheduled, data.completed, data.completedAt, data.deleted, data.alerts);
   };
   const sql = (...args) => raw.prepare(axisCleanupSql(args));
   const archive = (run, remaining, size) => sql("archive", run, String(remaining), size && String(size)).run().changes;
@@ -93,6 +93,42 @@ test("archive rejects links to another owner and retains linked alerts or prior 
   f.raw.prepare("DELETE FROM task_alarms WHERE id='alarm'").run();
   f.raw.prepare("INSERT INTO axis_assignment_keys VALUES ('anna','legacy-snapshot','anna-copy')").run();
   assert.equal(f.plan().safe_copies, 0);
+});
+
+test("bulk-completed rotations with different completion times retain the live keeper and the original alias history", () => {
+  const f = fixture();
+  for (const [id, missing, created, completedAt] of [
+    ["old-copy", 1, OLD_TIME, OLD_TIME],
+    ["prior-keyed", 1, "2026-11-22T00:00:00.000Z", "2026-11-23T00:00:00.000Z"],
+    ["new-copy", 1, "2026-11-24T00:00:00.000Z", "2026-11-25T00:00:00.000Z"],
+    ["live-keeper", 0, NEW_TIME, "2026-11-28T00:00:00.000Z"],
+  ]) f.assignment(id, { missing, created, completed: 1, completedAt });
+  const key = f.raw.prepare("INSERT INTO axis_assignment_keys VALUES ('anna',?,?)");
+  key.run("uid:previous", "prior-keyed");
+  key.run("snapshot:first:0", "prior-keyed");
+  f.assignment("incomplete", { title: "Mixed state", missing: 0, created: NEW_TIME });
+  f.assignment("complete", { title: "Mixed state", completed: 1, completedAt: OLD_TIME });
+  f.assignment("separate-a", { title: "Distinct slots", completed: 1, completedAt: OLD_TIME });
+  f.assignment("separate-b", { title: "Distinct slots", missing: 0, created: NEW_TIME, completed: 1, completedAt: NEW_TIME });
+  key.run("snapshot:separate:1", "separate-a");
+  assert.equal(f.plan().safe_copies, 3);
+  assert.equal(f.archive("completed", 3, 1), 1);
+  assert.equal(f.archive("completed", 2), 2);
+  assert.equal(f.plan().safe_copies, 0);
+  assert.equal(f.row("live-keeper").completed_at, "2026-11-28T00:00:00.000Z");
+  assert.equal(f.row("prior-keyed").completed_at, "2026-11-23T00:00:00.000Z");
+  assert.equal(f.row("prior-keyed").axis_duplicate_of, "live-keeper");
+  const original = () => f.raw.prepare("SELECT item_id FROM axis_assignment_keys WHERE identity_key='uid:previous'").get().item_id;
+  const canonical = () => f.raw.prepare("SELECT item_id FROM axis_canonical_assignment_keys WHERE identity_key='uid:previous'").get().item_id;
+  assert.equal(original(), "prior-keyed");
+  assert.equal(canonical(), "live-keeper");
+  assert.equal(f.row("separate-a").deleted_at, null);
+  assert.equal(f.row("complete").deleted_at, null);
+  assert.equal(f.sql("restore", "completed").run().changes, 3);
+  assert.equal(canonical(), original());
+  assert.equal(f.row("prior-keyed").deleted_at, null);
+  assert.equal(f.row("prior-keyed").completed_at, "2026-11-23T00:00:00.000Z");
+  assert.equal(f.row("prior-keyed").sync_revision, 2);
 });
 
 test("archived UIDs return to the retained task without resurrecting duplicates or tombstones", async () => {
