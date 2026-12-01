@@ -76,23 +76,30 @@ const stamp = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 export function axisCleanupSql([mode, runId, expected, batchSize = "2000"]) {
   if (mode === "preflight" || mode === "plan") return candidates(mode === "plan") + aggregate;
   if (!["archive", "restore", "verify"].includes(mode) || !/^[a-zA-Z0-9_-]{1,64}$/.test(runId || "")) {
-    throw new Error("Use preflight, plan, archive RUN_ID EXPECTED_REMAINING [BATCH_SIZE], verify RUN_ID, or restore RUN_ID.");
+    throw new Error("Use preflight, plan, archive RUN_ID EXPECTED_REMAINING [BATCH_SIZE], verify RUN_ID, or restore RUN_ID [BATCH_SIZE].");
   }
   if (mode === "verify") return `
 SELECT count(*) AS archived_total,
   count(DISTINCT a.user_id) AS affected_accounts,
-  sum(CASE WHEN a.restored_at IS NULL AND i.deleted_at = a.archived_at
-    AND i.axis_duplicate_of = a.canonical_id THEN 1 ELSE 0 END) AS currently_archived,
-  sum(CASE WHEN a.restored_at IS NOT NULL THEN 1 ELSE 0 END) AS restored
+  count(*) FILTER (WHERE a.restored_at IS NULL AND i.deleted_at = a.archived_at
+    AND i.axis_duplicate_of = a.canonical_id) AS currently_archived,
+  count(*) FILTER (WHERE a.restored_at IS NOT NULL) AS restored
 FROM axis_duplicate_archive AS a JOIN items AS i ON i.id = a.duplicate_id AND i.user_id = a.user_id
 WHERE a.run_id = '${runId}';`;
+  const chosenSize = mode === "restore" ? (expected ?? batchSize) : batchSize;
+  const limit = Number(chosenSize);
+  if (!/^[1-9][0-9]*$/.test(chosenSize) || !Number.isInteger(limit) || limit > 2000) {
+    throw new Error("Batch size must be between 1 and 2000.");
+  }
   if (mode === "restore") return `
 UPDATE axis_duplicate_archive SET restored_at = ${stamp}
-WHERE run_id = '${runId}' AND restored_at IS NULL;`;
-  const remaining = Number(expected), limit = Number(batchSize);
-  if (!/^[1-9][0-9]*$/.test(expected || "") || !Number.isSafeInteger(remaining)
-      || !/^[1-9][0-9]*$/.test(batchSize) || !Number.isInteger(limit) || limit > 2000) {
-    throw new Error("archive requires a current positive EXPECTED_REMAINING and a batch size from 1 to 2000.");
+WHERE rowid IN (
+  SELECT rowid FROM axis_duplicate_archive WHERE run_id = '${runId}' AND restored_at IS NULL
+  ORDER BY duplicate_id LIMIT ${limit}
+);`;
+  const remaining = Number(expected);
+  if (!/^[1-9][0-9]*$/.test(expected || "") || !Number.isSafeInteger(remaining)) {
+    throw new Error("archive requires a current positive EXPECTED_REMAINING.");
   }
   return candidates(true) + `
 INSERT INTO axis_duplicate_archive (run_id, user_id, duplicate_id, canonical_id, archived_at)
