@@ -1,0 +1,26 @@
+{
+  "runtime": "158.0.8127.38",
+  "result": [
+    {
+      "w": 320,
+      "h": 568,
+      "visible": true,
+      "focusAboveFooter": true,
+      "exceptions": []
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "visible": true,
+      "focusAboveFooter": true,
+      "exceptions": []
+    },
+    {
+      "w": 512,
+      "h": 746,
+      "visible": true,
+      "focusAboveFooter": true,
+      "exceptions": []
+    }
+  ]
+}
